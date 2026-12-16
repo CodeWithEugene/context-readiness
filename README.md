@@ -84,6 +84,10 @@ Each criterion carries 20 percent of the score.
 | `server/` | Backend, server side and Forge code. See [server/README.md](server/README.md). |
 | `docs/` | All hackathon documentation, including decisions, architecture, submission status and demo notes. Kept up to date with every change. See [docs/README.md](docs/README.md). |
 
+## Working on this repo
+
+Agents and contributors must follow `AGENTS.md`. It holds the toolkit routing, the coding rules, and the frozen root structure rule, which allows only `client/`, `server/`, `docs/`, `.gitignore`, `README.md` and `AGENTS.md` at the root.
+
 ## Challenge resources
 
 - [Official challenge page](https://codegeist2026.devpost.com/)
