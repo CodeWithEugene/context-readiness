@@ -34,11 +34,9 @@ function GapCard({ gap, onCreate, busy }) {
         </Inline>
         <Text>{gap.detail}</Text>
         <Inline space="space.100" shouldWrap>
-          {gap.suggestedAction === 'create_task' && (
-            <Button appearance="primary" isDisabled={busy} onClick={() => onCreate(gap)}>
-              Create follow up task
-            </Button>
-          )}
+          <Button appearance={gap.suggestedAction === 'create_task' ? 'primary' : 'default'} isDisabled={busy} onClick={() => onCreate(gap)}>
+            Create follow up task
+          </Button>
           <Button appearance="subtle" onClick={() => setExpanded(!expanded)}>
             {expanded ? 'Hide evidence' : 'Show evidence'}
           </Button>

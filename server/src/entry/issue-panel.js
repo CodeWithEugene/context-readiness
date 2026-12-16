@@ -34,3 +34,4 @@ resolver.define('createGapTask', async (req) => {
 resolver.define('getText', () => 'Context Compass');
 
 export const handler = resolver.getDefinitions();
+

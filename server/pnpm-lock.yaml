@@ -23,6 +23,9 @@ importers:
       '@forge/resolver':
         specifier: ^2.0.0
         version: 2.0.2
+      '@forge/storage':
+        specifier: ^2.0.3
+        version: 2.0.3
       react:
         specifier: ^18.2.0
         version: 18.3.1
@@ -640,6 +643,9 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
+
+  '@forge/storage@2.0.3':
+    resolution: {integrity: sha512-DvliHUgr9AYPslpFWBB4LufS8yzvJisqfpP+CCAwo76xBWNlXWFd3PRFA/DaZeGz+Vb4vmBYP7qFMqM1oijIrQ==}
 
   '@forge/util@4.1.0':
     resolution: {integrity: sha512-g1DjLkcMrQjyA7fr1j/lCj6Bp5jn9T9td6kR3tdwX1JNuM9IeF/17K5O6LgiuG3z6d07BMa1Ij42Qv70lAv2WA==}
@@ -2836,6 +2842,8 @@ snapshots:
       - supports-color
 
   '@forge/resolver@2.0.2': {}
+
+  '@forge/storage@2.0.3': {}
 
   '@forge/util@4.1.0': {}
 
