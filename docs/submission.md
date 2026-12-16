@@ -65,7 +65,7 @@ https://developer.atlassian.com/console/install/61c3dd5a-b12b-4190-acfe-33417410
 Path, `~/Tools/OpenMontage/projects/context-compass-demo/film/renders/Context-Compass-Demo.mp4`
 
 - 2 minutes 20 seconds, 1920 by 1080, 30 fps, H.264 with AAC audio.
-- Built with HyperFrames, KittenTTS narration in Eugene's cloned voice, and MusicGen music, the same pipeline as the past dakika demo.
+- Built with hygen scaffolding, HyperFrames, KittenTTS narration in Eugene's cloned voice, and MusicGen music, the same pipeline as the past dakika demo. The hygen generator and rebuild steps are in that folder's README.
 - That folder's `README.md` has the rebuild steps.
 - To publish, upload it to YouTube as public and paste the link into the Devpost video field.
 
