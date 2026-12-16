@@ -68,3 +68,18 @@ Path, `~/Tools/OpenMontage/projects/context-compass-demo/film/renders/Context-Co
 - Built with HyperFrames, KittenTTS narration in Eugene's cloned voice, and MusicGen music, the same pipeline as the past dakika demo.
 - That folder's `README.md` has the rebuild steps.
 - To publish, upload it to YouTube as public and paste the link into the Devpost video field.
+
+
+## Marketplace and MCP status on December 16
+
+Marketplace.
+
+- The Developer Space Context Compass is now published, so the vendor profile exists on the Atlassian Marketplace. Vendor id 994542380.
+- The app listing itself is not created yet. The Marketplace Create app page at `marketplace.atlassian.com/manage/apps/create` currently offers only the Connect and Data Center artifact upload. The docs say a Forge app appears there through a "Choose a Forge app" dropdown once the space is published and the app is in production with sharing on, which is true for this app, so the selector is likely still propagating. Retry it later, then paste the listing or review ticket link into the Marketplace bonus prize URL field.
+- `forge build` succeeds, build tag `b1bce8f1-e5f1-4041-9ec5-93af5d3be47a`.
+
+MCP with Claude.
+
+- Endpoint shape, `https://mcp.atlassian.com/forge/61c3dd5a-b12b-4190-acfe-33417410d752`.
+- Before a client can list tools, an admin turns on each tool under Atlassian Administration, Apps, Sites, `one-atlas-dqzk`, Connected apps, Context Compass, Tools. That step is not done yet.
+- Client step, `claude mcp add --transport http context-compass https://mcp.atlassian.com/forge/61c3dd5a-b12b-4190-acfe-33417410d752`, then `/mcp` and complete OAuth.
