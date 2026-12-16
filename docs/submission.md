@@ -12,10 +12,10 @@ done, in progress, todo.
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
 | Demo video under 5 minutes, public on YouTube, shows the app working | todo | Script in `docs/demo.md`, record and upload by Dec 19 |
-| Installation link works for judges | todo | Create a separate unlicensed app copy for sharing and its install link |
+| Installation link works for judges | done | Production 2.1.0, distribution set to Sharing with anyone, Jira install target. Link in the field below |
 | App ID from the Developer Console | done | `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | in progress | Draft below |
-| Category selected with short explanation | todo | Apps for Software Teams |
+| Category selected with short explanation | in progress | Apps for Software Teams, write up ready in this file |
 | Bonus prizes selected, with write up | todo | Best Agents, Best Atlassian MCP, Best Teamwork Graph integration, Best Marketplace published app |
 | Built on an existing app, explain changes | n/a | New app |
 | Teammates accepted invitations | n/a | Solo entry unless a team is added |
@@ -45,3 +45,16 @@ Category, Apps for Software Teams. Bonus prizes, Best Agents, Best app with Atla
 ## How it meets the main technology requirement
 
 The app is a Forge app. It is deployed on Forge, uses Forge modules `jira:issuePanel`, `jira:globalPage`, `rovo:agent`, `action` and `rovo:mcp`, and calls the Atlassian Teamwork Graph API and the Jira REST API through Forge. It integrates the Teamwork Graph and Rovo, and exposes tools through the Atlassian MCP server.
+
+
+## Production installation link
+
+Paste this into the Devpost installation link field. It points at the latest production deployment.
+
+```text
+https://developer.atlassian.com/console/install/61c3dd5a-b12b-4190-acfe-33417410d752?signature=AYABeIidXmxn5lu%2FCAR%2FhMD%2Bt3cAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB4YScHWunevFvjD4SqKlfwQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDBtV9472RSuYuXFg6gIBEIA7XcPQruhFl7%2BRCGzCYKsqBRxrjxghQM8EROaLpNinyqY8rgNICKvqhycgrUO2CYGOQoSlnV5xuUaczzwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFBQUej7v3bAgpWhqpVzM53AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMnDSP6G6gwB8oYiFNAgEQgDvybb2cLOvvzYa3o0LHrpFf%2FXclkeKjemEkXGKFnJa5KKr7jVyShbOnbGaniF58%2BX%2BlpUHi2%2B2pvIy47QAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAV1j8%2BwKQ6BWy4lSy5rUDcwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzjSKP%2BgwiyL7xYCkgCARCAO7e2kGecYBTi1V%2FgCxf0I%2B%2Br5X%2BWnYscovUWIJjjr%2FU5NgDlieKNWmcmstq4nJXp0psYBZf8vadaBH0wAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMparE2zL4vAOtP6HT2OfEb%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLjKfZa3DAvN9bpsuu%2FQ%2F29cPwZUzHy9X%2FPeOuO%2BP%2FRfGZ69ZGcyN0MmXGQsYgXIsEHE0lyADRViJAaNuNiSnhJVxk%3D&product=jira
+
+## Publishing actions still to do
+
+- Submit the Marketplace listing and paste the listing or review ticket link into the Marketplace bonus prize URL field.
+- The demo video still needs to be recorded and uploaded to YouTube.
