@@ -36,7 +36,7 @@ Judges' sites will have Rovo, the Teamwork Graph API and Forge LLMs enabled, per
 The planning assumption in `AGENTS.md` is that we use Forge for the thin glue, Rust for the core, and pnpm for JS. What we actually need installed to execute.
 
 - `forge` CLI, installed on December 16, 2026 with `pnpm add -g @forge/cli --config.node-linker=hoisted`, version 16.1.0. The hoisted linker was needed because pnpm's default layout left a transitive `tslib` unresolvable. It warns that Node 22 or 24 is supported and the machine runs Node 26.13.1.
-- An Atlassian developer account and API token to run `forge login`. Done on December 16, 2026, logged in as Eugene Mutembei, token read from `.env` which is gitignored.
+- An Atlassian developer account and API token to run `forge login`. Done on December 16, 2026, logged in as Eugene Mutembei, token read from `server/.env` which is gitignored.
 - The Codegeist development site is provisioned. Site name `one-atlas-dqzk`, URL https://one-atlas-dqzk.atlassian.net, status active, expires 2027-03-16. It includes Jira, Confluence, Jira Service Management, Rovo Enterprise and Studio.
 - `cargo`, `rustc`, `rustup`, already installed.
 - `pnpm`, already installed.
