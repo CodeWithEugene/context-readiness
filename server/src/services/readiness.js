@@ -113,7 +113,7 @@ export async function getReadinessBrief({ issueKey, cloudId, accountId, requestI
   brief.projectKey = issueKey.split('-')[0];
   brief.graphErrors = graph.errors;
 
-  await kvs.set(`brief:${issueKey}`, { brief, storedAt: Date.now() }).catch(() => null);
+  await kvs.set(`brief:${issueKey}`, { brief, storedAt: Date.now() }, { ttl: { value: 15, unit: 'MINUTES' } }).catch(() => null);
   return brief;
 }
 
