@@ -17,9 +17,13 @@ Everything that runs in the browser or in the Forge UI layer lives here, includi
 - Server logic, secrets, database access or privileged Atlassian API calls. Those go in `server/`.
 - Build output, which stays out of version control.
 
+## Rust on the client
+
+Rust is the primary language for heavy client logic. Crates compiled to WebAssembly live in `client/wasm/`, with a small typed boundary and a measured bundle size. Shared validation and parsing belongs there rather than in a second TypeScript copy.
+
 ## Relationship to the server
 
-The client talks to `server/` over a typed API. Keep request and response shapes in one shared place once the API exists, and never call Atlassian APIs that need credentials directly from the client.
+The client talks to `server/` over a typed API. Keep request and response shapes in one shared place once the API exists, ideally generated from the Rust types in `server/crates/`, and never call Atlassian APIs that need credentials directly from the client.
 
 ## Getting started
 

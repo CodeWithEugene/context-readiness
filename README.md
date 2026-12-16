@@ -12,6 +12,14 @@ The brief is to build an app on Forge that uses that context to help teams ship 
 
 Challenge page, [https://codegeist2026.devpost.com/](https://codegeist2026.devpost.com/)
 
+## Planned stack
+
+- Rust is the primary language. The backend core is a Rust workspace in `server/crates/`, with a pure `domain` crate that is easy to test and fuzz. Heavy client logic compiles to WebAssembly in `client/wasm/`.
+- TypeScript handles the Forge glue, because Forge functions run on the Node runtime and call the Rust core over HTTP with signed requests.
+- `cargo` manages Rust, `pnpm` manages every JavaScript and TypeScript package.
+
+The engineering standards, including the spec, test, lint and concurrency rules every feature must meet, are in `AGENTS.md`.
+
 ## Requirements
 
 Every submission must satisfy all of the following.

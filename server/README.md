@@ -13,6 +13,10 @@ Everything that must run off the client, hold credentials or talk to Atlassian s
 - Database or persistence code, if the project needs storage.
 - Server tests.
 
+## Rust on the server
+
+Rust is the primary language for the backend. The workspace lives in `server/crates/`, with `domain` kept pure so it is fast to test and easy to fuzz. Forge functions run on Node, so the Rust core is exposed over HTTP and called from the thin Forge glue, with the app system token and signature verification on every request. Every crate runs `cargo fmt`, `cargo clippy -- -D warnings`, `cargo nextest`, `cargo deny` and the coverage floor before it merges.
+
 ## Forge notes
 
 Forge is the platform the app must run on, so this is where the Forge side lives.
