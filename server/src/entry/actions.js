@@ -2,12 +2,24 @@ import { readinessFor, createTaskForGap } from './shared.js';
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]*-\d+$/;
 
+// Rovo passes action inputs at the top level of the first argument,
+// Forge UI invokes pass them under payload. Support both.
+function readIssueKey(req) {
+  const candidates = [req && req.issueKey, req && req.payload && req.payload.issueKey, req && req.inputs && req.inputs.issueKey];
+  return String(candidates.find((c) => typeof c === 'string' && c.trim()) || '');
+}
+
+function readGapCode(req) {
+  const candidates = [req && req.gapCode, req && req.payload && req.payload.gapCode, req && req.inputs && req.inputs.gapCode];
+  return String(candidates.find((c) => typeof c === 'string' && c.trim()) || '');
+}
+
 function fakeReq(issueKey) {
   return { context: { extension: { issue: { key: issueKey } } }, payload: {} };
 }
 
-export async function getShipReadiness(req) {
-  const issueKey = (req.payload?.issueKey || '').toUpperCase().trim();
+export async function getShipReadiness(req, context) {
+  const issueKey = readIssueKey(req).toUpperCase().trim();
   if (!ISSUE_KEY.test(issueKey)) return { error: 'INVALID_ACTION', detail: 'issueKey must look like PROJ-123' };
   const brief = await readinessFor(fakeReq(issueKey), issueKey);
   if (brief.error) return { error: brief.error, issueKey };
@@ -24,7 +36,7 @@ export async function getShipReadiness(req) {
 }
 
 export async function listContextGaps(req) {
-  const issueKey = (req.payload?.issueKey || '').toUpperCase().trim();
+  const issueKey = readIssueKey(req).toUpperCase().trim();
   if (!ISSUE_KEY.test(issueKey)) return { error: 'INVALID_ACTION', detail: 'issueKey must look like PROJ-123' };
   const brief = await readinessFor(fakeReq(issueKey), issueKey);
   if (brief.error) return { error: brief.error, issueKey };
@@ -36,7 +48,7 @@ export async function listContextGaps(req) {
 }
 
 export async function explainEvidence(req) {
-  const issueKey = (req.payload?.issueKey || '').toUpperCase().trim();
+  const issueKey = readIssueKey(req).toUpperCase().trim();
   if (!ISSUE_KEY.test(issueKey)) return { error: 'INVALID_ACTION', detail: 'issueKey must look like PROJ-123' };
   const brief = await readinessFor(fakeReq(issueKey), issueKey);
   if (brief.error) return { error: brief.error, issueKey };
@@ -47,8 +59,8 @@ export async function explainEvidence(req) {
 }
 
 export async function createGapTaskAction(req) {
-  const issueKey = (req.payload?.issueKey || '').toUpperCase().trim();
-  const gapCode = (req.payload?.gapCode || '').toUpperCase().trim();
+  const issueKey = readIssueKey(req).toUpperCase().trim();
+  const gapCode = readGapCode(req).toUpperCase().trim();
   if (!ISSUE_KEY.test(issueKey) || !/^[A-Z_]+$/.test(gapCode)) return { error: 'INVALID_ACTION', detail: 'issueKey and gapCode are required' };
   try {
     const result = await createTaskForGap({

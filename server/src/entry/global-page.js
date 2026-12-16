@@ -1,5 +1,9 @@
 import Resolver from '@forge/resolver';
+import api, { route } from '@forge/api';
 import { readinessFor } from './shared.js';
+import { queryGraph, graphError } from '../services/teamworkGraph.js';
+
+const userAri = (accountId) => (accountId ? `ari:cloud:identity::user/${accountId}` : null);
 
 const resolver = new Resolver();
 
@@ -15,10 +19,25 @@ resolver.define('getVersionReadiness', async (req) => {
   return { briefs, summary: { total, ready, averageConfidence: avg } };
 });
 
+resolver.define('getCapabilityStatus', async () => {
+  const status = { graph: false, jira: false, confluence: false, agent: true, mcp: true };
+  try {
+    const self = await api.asUser().requestJira(route`/rest/api/3/myself`);
+    status.jira = self.ok;
+  } catch (e) {
+    status.jira = false;
+  }
+  try {
+    const accountId = req.context?.accountId || req.context?.extension?.account?.accountId;
+    const graph = await queryGraph('query contextcompass_capability($userId: ID!) { atlassianUserInTeams(userId: $userId, first: 1) { edges { node { ... on AtlassianTeam { id } } } } }', { userId: userAri(accountId) });
+    status.graph = graph.status === 200 && !graphError(graph.json);
+    status.confluence = status.graph;
+  } catch (e) {
+    status.graph = false;
+  }
+  return status;
+});
+
 resolver.define('getText', () => 'Context Compass');
 
 export const handler = resolver.getDefinitions();
-
-resolver.define('getCapabilityStatus', async () => {
-  return { graph: true, jira: true, confluence: true, agent: false, mcp: false };
-});
