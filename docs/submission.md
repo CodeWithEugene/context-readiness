@@ -11,7 +11,7 @@ done, in progress, todo.
 | Item | Status | Notes |
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
-| Demo video under 5 minutes, public on YouTube, shows the app working | todo | Script in `docs/demo.md`, record and upload by Dec 19 |
+| Demo video under 5 minutes, public on YouTube, shows the app working | in progress | Rendered at `~/Tools/OpenMontage/projects/context-compass-demo/film/renders/Context-Compass-Demo.mp4`, 2 min 20 s, 1920x1080 at 30 fps, narrated with music. Needs upload to YouTube as public |
 | Installation link works for judges | done | Production 2.1.0, distribution set to Sharing with anyone, Jira install target. Link in the field below |
 | App ID from the Developer Console | done | `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | in progress | Draft below |
@@ -20,7 +20,7 @@ done, in progress, todo.
 | Built on an existing app, explain changes | n/a | New app |
 | Teammates accepted invitations | n/a | Solo entry unless a team is added |
 | Required fields including start date, AI tools question, survey, eligibility | todo | AI tools used, Codex and Claude via Freehand agent harness, disclose honestly |
-| Marketplace listing or review ticket link | todo | Submit listing early, capture the link for the Marketplace bonus URL |
+| Marketplace listing or review ticket link | in progress | Developer Space published on the Marketplace, vendor Context Compass, vendor id 994542380. The Marketplace Create app form still showed only the artifact upload; the Forge app selector did not appear yet. Retry the Forge listing flow |
 
 ## Demo video checklist
 
@@ -58,3 +58,13 @@ https://developer.atlassian.com/console/install/61c3dd5a-b12b-4190-acfe-33417410
 
 - Submit the Marketplace listing and paste the listing or review ticket link into the Marketplace bonus prize URL field.
 - The demo video still needs to be recorded and uploaded to YouTube.
+
+
+## Demo film
+
+Path, `~/Tools/OpenMontage/projects/context-compass-demo/film/renders/Context-Compass-Demo.mp4`
+
+- 2 minutes 20 seconds, 1920 by 1080, 30 fps, H.264 with AAC audio.
+- Built with HyperFrames, KittenTTS narration in Eugene's cloned voice, and MusicGen music, the same pipeline as the past dakika demo.
+- That folder's `README.md` has the rebuild steps.
+- To publish, upload it to YouTube as public and paste the link into the Devpost video field.
