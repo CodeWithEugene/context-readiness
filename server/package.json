@@ -1,11 +1,11 @@
 {
   "dependencies": {
+    "@forge/api": "^8.6.0",
     "@forge/bridge": "^7.0.0",
     "@forge/react": "^12.0.0",
     "@forge/resolver": "^2.0.0",
     "react": "^18.2.0"
   },
-  "devDependencies": {},
   "name": "context-compass",
   "version": "0.1.0",
   "private": true,

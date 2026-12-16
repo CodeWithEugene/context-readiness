@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@forge/api':
+        specifier: ^8.6.0
+        version: 8.6.0
       '@forge/bridge':
         specifier: ^7.0.0
         version: 7.5.0(@types/react@18.3.33)(react@18.3.1)
@@ -563,6 +566,22 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
+  '@forge/api@8.6.0':
+    resolution: {integrity: sha512-8OqPJSvnodQgE2fv1wQHcBb2Oz4lpZx80jC/ItP1HYPGzM6A8bs0Wn2uADQjua917n+4U04XA8AV4MqBWk34Ig==}
+    peerDependencies:
+      typescript: '>=5.0.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@forge/auth@1.0.0':
+    resolution: {integrity: sha512-lEwaTIS9lZAMeuf9TfuP/OyhoJz1SCoIt5ZbgbgPtG3SV/KYdI2qSW6xafnONy0iAaKJo5D3VDBEbm7K1d+qog==}
+    peerDependencies:
+      typescript: '>=5.0.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   '@forge/bridge@7.5.0':
     resolution: {integrity: sha512-fB81HJtQYgcwZvYssprcZDsbwZT+tdLYduSvaBlscVfA0ZoX2661GJnzLVgTnpL+kH8HKWCYyObIdpCtYWwDxA==}
     peerDependencies:
@@ -605,6 +624,14 @@ packages:
 
   '@forge/resolver@2.0.2':
     resolution: {integrity: sha512-LIAW/lS/1prKWhO3KPj9uaOSIvXL8Sv0vFHuW6yEHKRcAVF8vt7qDDVmkQwAsnx74QtRywDzN7UZuzeNKqhq0g==}
+    peerDependencies:
+      typescript: '>=5.0.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@forge/util@4.1.0':
+    resolution: {integrity: sha512-g1DjLkcMrQjyA7fr1j/lCj6Bp5jn9T9td6kR3tdwX1JNuM9IeF/17K5O6LgiuG3z6d07BMa1Ij42Qv70lAv2WA==}
     peerDependencies:
       typescript: '>=5.0.0'
     peerDependenciesMeta:
@@ -855,6 +882,9 @@ packages:
   hasown@2.0.4:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
+
+  headers-utils@3.0.2:
+    resolution: {integrity: sha512-xAxZkM1dRyGV2Ou5bzMxBPNLoRCjcX+ya7KSWybQD2KwLphxsapUVK6x/02o7f4VU6GPSXch9vNY2+gkU8tYWQ==}
 
   hoist-non-react-statics@3.3.2:
     resolution: {integrity: sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==}
@@ -2721,6 +2751,19 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
+  '@forge/api@8.6.0':
+    dependencies:
+      '@forge/auth': 1.0.0
+      '@forge/egress': 3.0.2
+      '@forge/i18n': 1.0.2
+      '@forge/manifest': 13.10.0
+      '@forge/util': 4.1.0
+      headers-utils: 3.0.2
+
+  '@forge/auth@1.0.0':
+    dependencies:
+      tslib: 2.9.1
+
   '@forge/bridge@7.5.0(@types/react@18.3.33)(react@18.3.1)':
     dependencies:
       '@atlaskit/adf-schema': 56.7.3(react@18.3.1)
@@ -2778,6 +2821,8 @@ snapshots:
       - supports-color
 
   '@forge/resolver@2.0.2': {}
+
+  '@forge/util@4.1.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -3023,6 +3068,8 @@ snapshots:
   hasown@2.0.4:
     dependencies:
       function-bind: 1.1.2
+
+  headers-utils@3.0.2: {}
 
   hoist-non-react-statics@3.3.2:
     dependencies:
