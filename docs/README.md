@@ -29,7 +29,7 @@ Create these files as the work needs them, and do not create empty placeholders.
 | `product.md` | The problem, the audience, the user flow, and the specific moment where context changes the outcome |
 | `submission.md` | Living status of the submission checklist, with owners and dates |
 | `demo.md` | Demo video script and storyboard, kept under the 5 minute limit |
-| `research/` | Findings on Forge, Rovo, the Teamwork Graph, MCP, Marketplace review or anything else we had to look up |
+| `research/` | The full Codegeist 2026 intelligence pack, rules, prizes, judges, bonus module requirements, past winners, competitor signals and strategy. Start at `research/00-index.md` |
 | `meetings/` | Short dated notes from build sessions and calls, with the decisions pulled out |
 
 ## Linking
