@@ -1,8 +1,31 @@
-# Codegeist 2026: Build with context. Ship with confidence.
+# Context Compass
 
-Our entry for [Codegeist 2026](https://codegeist2026.devpost.com/), Atlassian's annual hackathon. This repository holds the project we are building for it.
+**Build with context. Ship with confidence.**
 
-## The challenge
+Context Compass is our entry for [Codegeist 2026](https://codegeist2026.devpost.com/), Atlassian's annual hackathon. It is a Forge app that tells a release manager whether a Jira issue or a release is really ready to ship, by pulling the goals, decisions, people and outcomes connected to it from the Atlassian Teamwork Graph and turning every gap into a concrete action.
+
+## What we are building
+
+A tech lead or release manager opens a Jira issue or a version and asks one question. What am I missing before this ships?
+
+Context Compass answers with a Ship Readiness Brief.
+
+- The evidence that matters, linked goals, prior decisions, dependent work, owners and comparable past outcomes, pulled from the Teamwork Graph.
+- The gaps, a missing decision, an unowned dependency, an unlinked goal, a stale review, an unresolved blocker.
+- The next action for each gap, create the task, assign the owner, link the decision, or ask the connected agent.
+- A confidence signal that explains itself, so the release decision is defensible.
+
+The same context is available three ways. A Jira panel for the release manager, a Rovo agent you can mention or assign, and Atlassian MCP tools that external agents such as Claude or Cursor can call.
+
+Target category, Apps for Software Teams. Target bonus prizes, Best Agents, Best app with Atlassian MCP, Best apps with Teamwork Graph integration, and Best Marketplace published app.
+
+Why it can win, the app uses the 2026 theme literally, combines the Teamwork Graph with Rovo and MCP in one coherent product, and ships a demo story a judge can retell in one sentence. The competitive research and the reasoning are in [docs/research/10-strategy-and-recommendation.md](docs/research/10-strategy-and-recommendation.md).
+
+## Status
+
+Research complete. Specification in progress under `docs/specs/001-context-compass/`. The Forge app is not built yet.
+
+## The Codegeist 2026 challenge
 
 Codegeist is Atlassian's annual hackathon, where developers build on Forge, Atlassian's serverless app development platform, and extend Atlassian products with custom apps and integrations.
 
