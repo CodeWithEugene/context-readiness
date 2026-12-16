@@ -1,0 +1,33 @@
+modules:
+  jira:globalPage:
+    - key: context-compass-global
+      resource: main-ui-kit/entry
+      resolver:
+        function: resolver-global
+      render: native
+      title: Context Compass
+  jira:issuePanel:
+    - key: context-compass-issue-panel
+      resource: main-ui-kit/entry-2
+      resolver:
+        function: resolver-panel
+      render: native
+      title: Context Compass
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver-global
+      handler: entry/global-page.handler
+    - key: resolver-panel
+      handler: entry/issue-panel.handler
+resources:
+  - key: main-ui-kit
+    path: src/ui
+    entry:
+      entry: global-page.jsx
+      entry-2: issue-panel.jsx
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/61c3dd5a-b12b-4190-acfe-33417410d752
