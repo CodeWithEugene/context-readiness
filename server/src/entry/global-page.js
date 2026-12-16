@@ -8,6 +8,7 @@ const userAri = (accountId) => (accountId ? `ari:cloud:identity::user/${accountI
 const resolver = new Resolver();
 
 resolver.define('getVersionReadiness', async (req) => {
+  console.log('VERSION_READINESS_REQ ' + JSON.stringify(req.payload || {}).slice(0, 200));
   const keys = (req.payload?.issueKeys || []).filter((k) => /^[A-Z][A-Z0-9_]*-\d+$/.test(k)).slice(0, 10);
   const briefs = [];
   for (const key of keys) {
@@ -24,16 +25,18 @@ resolver.define('getCapabilityStatus', async () => {
   try {
     const self = await api.asUser().requestJira(route`/rest/api/3/myself`);
     status.jira = self.ok;
+    if (self.ok) {
+      const me = await self.json();
+      const graph = await queryGraph(
+        'query contextcompass_capability($userId: ID!) { atlassianUserInTeams(userId: $userId, first: 1) { edges { node { ... on AtlassianTeam { id } } } } }',
+        { userId: userAri(me.accountId) }
+      );
+      const ok = graph.status === 200 && !graphError(graph.json);
+      status.graph = ok;
+      status.confluence = ok;
+    }
   } catch (e) {
     status.jira = false;
-  }
-  try {
-    const accountId = req.context?.accountId || req.context?.extension?.account?.accountId;
-    const graph = await queryGraph('query contextcompass_capability($userId: ID!) { atlassianUserInTeams(userId: $userId, first: 1) { edges { node { ... on AtlassianTeam { id } } } } }', { userId: userAri(accountId) });
-    status.graph = graph.status === 200 && !graphError(graph.json);
-    status.confluence = status.graph;
-  } catch (e) {
-    status.graph = false;
   }
   return status;
 });

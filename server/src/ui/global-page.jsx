@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
   Text, Heading, Stack, Inline, Box, Button, Lozenge, Spinner, SectionMessage,
-  Textfield, Form, FormHeader, FormSection, FormFooter, DynamicTable, List, ListItem, xcss,
+  Textfield, DynamicTable, List, ListItem, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -51,12 +51,16 @@ function ReleaseView() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  const [err, setErr] = useState(null);
   const run = useCallback(async () => {
-    const issueKeys = keys.split(/[\s,]+/).map((k) => k.trim().toUpperCase()).filter(Boolean);
+    const issueKeys = String(keys || '').split(/[\s,]+/).map((k) => k.trim().toUpperCase()).filter(Boolean);
     if (issueKeys.length === 0) return;
     setLoading(true);
+    setErr(null);
     try {
       setData(await invoke('getVersionReadiness', { issueKeys }));
+    } catch (e) {
+      setErr(String(e).slice(0, 200));
     } finally {
       setLoading(false);
     }
@@ -76,15 +80,13 @@ function ReleaseView() {
       <Stack space="space.150">
         <Heading as="h3">Release readiness</Heading>
         <Text>Paste up to ten issue keys to see one release view, worst gaps first.</Text>
-        <Form onSubmit={run}>
-          <FormSection>
-            <Textfield name="issueKeys" value={keys} onChange={(e) => setKeys(e.value)} placeholder="TD-12, PLAT-33509" />
-          </FormSection>
-          <FormFooter>
-            <Button type="submit" appearance="primary">{loading ? 'Checking' : 'Check readiness'}</Button>
-          </FormFooter>
-        </Form>
+        <Inline space="space.100" alignBlock="end">
+          <Textfield name="issueKeys" value={keys} onChange={(e) => setKeys(e?.target?.value ?? e?.value ?? '')} placeholder="TD-12, PLAT-33509" />
+          <Button appearance="primary" onClick={run} isLoading={loading}>Check readiness</Button>
+        </Inline>
+
         {loading && <Spinner size="small" />}
+        {err && <Text>{`Release check failed, ${err}`}</Text>}
         {data && (
           <>
             <Text>{`${data.summary.total} issues checked, ${data.summary.ready} ready to ship, average confidence ${data.summary.averageConfidence}`}</Text>
