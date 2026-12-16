@@ -1,4 +1,85 @@
 modules:
+  rovo:agent:
+    - key: context-compass-agent
+      name: Context Compass
+      description: Tells you whether a Jira issue is ready to ship, using goals, decisions, dependencies and people from the Teamwork Graph.
+      prompt: |
+        You are Context Compass, a release readiness assistant for Jira.
+        When a user names an issue key, call getShipReadiness to fetch the brief.
+        Explain the top gaps in plain language, name the most severe gap first,
+        and offer to create follow up tasks with createGapTask.
+        Never invent evidence, quote only what the actions return.
+        Keep answers under 120 words and always end with the confidence score and label.
+      conversationStarters:
+        - Is TD-12 ready to ship?
+        - What is blocking PLAT-33509?
+        - Where is the evidence for this issue?
+      actions:
+        - getShipReadiness
+        - listContextGaps
+        - createGapTask
+        - explainEvidence
+      followUpPrompt: |
+        Ask about another issue key, or say create the tasks for the top gaps.
+  rovo:mcp:
+    - key: context-compass-mcp
+      name: Context Compass
+      tools:
+        - getShipReadiness
+        - listContextGaps
+        - createGapTask
+  action:
+    - key: getShipReadiness
+      name: Get ship readiness
+      function: actionGetShipReadiness
+      actionVerb: GET
+      description: Returns the ship readiness brief for a Jira issue, with confidence, gaps and evidence counts.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example TD-12
+    - key: listContextGaps
+      name: List context gaps
+      function: actionListContextGaps
+      actionVerb: GET
+      description: Lists every readiness gap for a Jira issue with severity, detail and the suggested action.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example TD-12
+    - key: createGapTask
+      name: Create follow up task
+      function: actionCreateGapTask
+      actionVerb: CREATE
+      description: Creates one linked Jira task for a named readiness gap. Safe to repeat, the same gap creates exactly one task.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example TD-12
+        gapCode:
+          title: Gap code
+          type: string
+          required: true
+          description: |
+            One of NO_OWNER, BLOCKED_BY_OPEN, GOAL_UNLINKED, DECISION_MISSING,
+            REVIEW_STALE, DEPENDENCY_UNOWNED, COMMENT_UNRESOLVED
+    - key: explainEvidence
+      name: Explain evidence
+      function: actionExplainEvidence
+      actionVerb: GET
+      description: Returns the evidence behind a readiness brief, each item with its source and link.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example TD-12
   jira:globalPage:
     - key: context-compass-global
       resource: main-ui-kit/entry
@@ -14,12 +95,15 @@ modules:
       render: native
       title: Context Compass
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
-  webtrigger:
-    - key: cc-spike-trigger
-      function: spikeTrigger
   function:
-    - key: spikeTrigger
-      handler: entry/spike-trigger.run
+    - key: actionGetShipReadiness
+      handler: entry/actions.getShipReadiness
+    - key: actionListContextGaps
+      handler: entry/actions.listContextGaps
+    - key: actionCreateGapTask
+      handler: entry/actions.createGapTaskAction
+    - key: actionExplainEvidence
+      handler: entry/actions.explainEvidence
     - key: resolver-global
       handler: entry/global-page.handler
     - key: resolver-panel
@@ -31,6 +115,14 @@ resources:
       entry: global-page.jsx
       entry-2: issue-panel.jsx
 app:
+  rovo:
+    tag: cc
+    description: Ship readiness briefs from the Teamwork Graph for Jira issues
+    keywords:
+      - readiness
+      - release
+      - gaps
+      - context
   runtime:
     name: nodejs26.x
     memoryMB: 256

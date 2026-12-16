@@ -1,35 +1,34 @@
 import Resolver from '@forge/resolver';
-import { ISSUE_GOALS_QUERY, ISSUE_HIERARCHY_QUERY, ISSUE_COMMENTS_QUERY, USER_TEAMS_QUERY, USER_WORK_QUERY, queryGraph } from '../services/teamworkGraph.js';
+import { readinessFor, createTaskForGap } from './shared.js';
 
 const resolver = new Resolver();
 
-const projectAri = (key) => `ari:cloud:jira::site/${'unused'}`;
+resolver.define('getReadiness', async (req) => {
+  const start = Date.now();
+  const brief = await readinessFor(req);
+  console.log('GET_READINESS ' + JSON.stringify({
+    issueKey: brief.issueKey || null,
+    error: brief.error || null,
+    gaps: brief.gaps ? brief.gaps.length : 0,
+    confidence: brief.confidence ?? null,
+    freshness: brief.freshness || null,
+    ms: Date.now() - start,
+  }));
+  return brief;
+});
 
-resolver.define('spikeGraph', async (req) => {
-  console.log('SPIKE_ENTER ' + JSON.stringify({ hasContext: !!req.context, ext: req.context && req.context.extension ? Object.keys(req.context.extension) : null }));
-  const issue = req.context?.extension?.issue;
-  const key = issue?.key;
-  const id = issue?.id;
-  if (!key || !id) return { error: 'no issue context', context: req.context };
-  const CLOUD_ID = 'e599020b-42ff-49d7-943b-cf58d4a16cdc';
-  const issueAri = `ari:cloud:jira:${CLOUD_ID}:issue/${id}`;
-  const out = { key, id, issueAri, queries: {} };
-  const userAri = 'ari:cloud:identity::user/712020:ea4da620-dfa6-44ab-a28e-d64c2f9673b4';
-  for (const [name, q, vars] of [
-    ['userTeams', USER_TEAMS_QUERY, { userId: userAri }],
-    ['userWork', USER_WORK_QUERY, { userId: userAri }],
-    ['goals', ISSUE_GOALS_QUERY, { id: issueAri }],
-    ['hierarchy', ISSUE_HIERARCHY_QUERY, { id: issueAri }],
-    ['comments', ISSUE_COMMENTS_QUERY, { id: issueAri }],
-  ]) {
-    try {
-      out.queries[name] = await queryGraph(q, vars);
-    } catch (e) {
-      out.queries[name] = { error: String(e && e.message ? e.message : e) };
-    }
+resolver.define('createGapTask', async (req) => {
+  const { issueKey, gapCode, summary, description } = req.payload || {};
+  if (!issueKey || !/^[A-Z][A-Z0-9_]*-\d+$/.test(issueKey)) return { error: 'INVALID_ACTION' };
+  if (!gapCode || !/^[A-Z_]+$/.test(gapCode)) return { error: 'INVALID_ACTION' };
+  try {
+    const result = await createTaskForGap({ issueKey, gapCode, summary, description });
+    console.log('CREATE_GAP_TASK ' + JSON.stringify({ issueKey, gapCode, created: result.created, linked: result.linked }));
+    return result;
+  } catch (e) {
+    console.log('CREATE_GAP_TASK_ERROR ' + String(e).slice(0, 200));
+    return { error: 'CREATE_FAILED', detail: String(e).slice(0, 200) };
   }
-  console.log('SPIKE_RESULT ' + JSON.stringify(out));
-  return out;
 });
 
 resolver.define('getText', () => 'Context Compass');
