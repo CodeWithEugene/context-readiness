@@ -1,6 +1,6 @@
 # Demo film
 
-The submitted film is 2 minutes 9 seconds, 4K, narrated, with music. It is a real demo of the app on the dev site, recorded in Jira, not slides. How it is made and rebuilt is in `docs/demo-film/README.md`.
+Published at https://youtu.be/8RdTk81WyHY. The submitted film is 2 minutes 9 seconds, 4K, narrated, with music. It is a real demo of the app on the dev site, recorded in Jira, not slides. How it is made and rebuilt is in `docs/demo-film/README.md`.
 
 ## Story
 

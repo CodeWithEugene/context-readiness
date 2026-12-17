@@ -11,7 +11,7 @@ done, in progress, todo.
 | Item | Status | Notes |
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
-| Demo video under 5 minutes, public on YouTube, shows the app working | in progress | New 4K film rendered, 2 min 9 s, a real demo of PLAT-33512 going from 0 to 60, see `docs/demo.md`. Needs uploading to YouTube in place of the first cut, https://youtu.be/vPGPf5sI3MM |
+| Demo video under 5 minutes, public on YouTube, shows the app working | done | Public at https://youtu.be/8RdTk81WyHY, 2 min 9 s, 4K. A real demo of PLAT-33512 going from 0 to 60, see `docs/demo.md` |
 | Installation link works for judges | done | Production 2.5.0 with the Context Readiness name, panel polish and logo icon, distribution set to Sharing with anyone, Jira install target. Link in the field below |
 | App ID from the Developer Console | done | `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | in progress | Draft below |
@@ -57,7 +57,7 @@ https://developer.atlassian.com/console/install/61c3dd5a-b12b-4190-acfe-33417410
 ## Publishing actions still to do
 
 - Submit the Marketplace listing and paste the listing or review ticket link into the Marketplace bonus prize URL field.
-- Paste the YouTube link https://youtu.be/vPGPf5sI3MM into the Devpost video field.
+- Paste the YouTube link https://youtu.be/8RdTk81WyHY into the Devpost video field.
 
 
 ## Demo film
