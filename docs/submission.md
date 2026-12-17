@@ -12,7 +12,7 @@ done, in progress, todo.
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
 | Demo video under 5 minutes, public on YouTube, shows the app working | in progress | New 4K film rendered, 2 min 9 s, a real demo of PLAT-33512 going from 0 to 60, see `docs/demo.md`. Needs uploading to YouTube in place of the first cut, https://youtu.be/vPGPf5sI3MM |
-| Installation link works for judges | done | Production 2.4.0 with the Context Readiness name, distribution set to Sharing with anyone, Jira install target. Link in the field below |
+| Installation link works for judges | done | Production 2.5.0 with the Context Readiness name, panel polish and logo icon, distribution set to Sharing with anyone, Jira install target. Link in the field below |
 | App ID from the Developer Console | done | `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | in progress | Draft below |
 | Category selected with short explanation | in progress | Apps for Software Teams, write up ready in this file |
