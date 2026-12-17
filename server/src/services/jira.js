@@ -21,7 +21,7 @@ export async function getComments(issueKey) {
   }));
 }
 
-export async function createLinkedTask({ projectKey, issueKey, summary, description, linkType = 'Relates' }) {
+export async function createLinkedTask({ projectKey, issueKey, summary, description, linkType = 'Relates', descriptionLabel }) {
   const createRes = await api.asUser().requestJira(route`/rest/api/3/issue`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -35,6 +35,7 @@ export async function createLinkedTask({ projectKey, issueKey, summary, descript
           content: [{ type: 'paragraph', content: [{ type: 'text', text: description || '' }] }],
         },
         issuetype: { name: 'Task' },
+        labels: descriptionLabel ? [descriptionLabel] : [],
       },
     }),
   });
@@ -57,4 +58,19 @@ export async function createLinkedTask({ projectKey, issueKey, summary, descript
     return { key: created.key, linked: false, error: `link failed ${linkRes.status}: ${body.slice(0, 120)}` };
   }
   return { key: created.key, linked: true };
+}
+
+/**
+ * Find an existing task created for the same issue and gap by its idempotency label.
+ * This makes creation idempotent across products and installations, not just within one KVS partition.
+ */
+export async function findTaskByLabel(projectKey, label) {
+  const jql = `project = "${projectKey}" AND labels = "${label}" ORDER BY created ASC`;
+  const res = await api.asUser().requestJira(
+    route`/rest/api/3/search/jql?jql=${jql}&maxResults=1&fields=summary,labels,status`
+  );
+  if (!res.ok) return null;
+  const json = await res.json();
+  const issue = (json.issues || [])[0];
+  return issue ? { key: issue.key, summary: issue.fields?.summary || '' } : null;
 }

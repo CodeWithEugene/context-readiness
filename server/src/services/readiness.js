@@ -1,5 +1,5 @@
 import { kvs } from '@forge/kvs';
-import { getIssue, getComments } from './jira.js';
+import { getIssue, getComments, findTaskByLabel } from './jira.js';
 import { fetchIssueContext } from './teamworkGraph.js';
 import { computeBrief, createTaskKey } from './domainCore.js';
 
@@ -132,15 +132,22 @@ export async function getCachedBrief(issueKey) {
  * Create one linked Jira task for a gap, exactly once, using a deterministic key.
  */
 export async function createGapTaskOnce({ installationId, issueKey, projectKey, gapCode, summary, description, createLinkedTask }) {
-  const key = await createTaskKey(`${installationId}|${issueKey}|${gapCode}`);
+  const key = await createTaskKey(`${issueKey}|${gapCode}`);
   const recordKey = `idem:${key}`;
+  const label = `cc-${key.replace(/^cc-/, '').slice(0, 12)}`;
+  // The KVS record is fast, but it is partitioned per installation, so the Jira label is the durable marker.
+  const existingByLabel = await findTaskByLabel(projectKey, label);
+  if (existingByLabel) {
+    await kvs.set(recordKey, { status: 'succeeded', issueKey, gapCode, resultKey: existingByLabel.key });
+    return { key, created: false, linkedIssueKey: existingByLabel.key, linked: true, idempotent: true };
+  }
   const existing = await kvs.get(recordKey);
   if (existing && existing.status === 'succeeded') {
     return { key, created: false, linkedIssueKey: existing.resultKey, idempotent: true };
   }
   await kvs.set(recordKey, { status: 'requested', issueKey, gapCode, requestedAt: Date.now() });
   try {
-    const result = await createLinkedTask({ projectKey, issueKey, summary, description });
+    const result = await createLinkedTask({ projectKey, issueKey, summary, description, descriptionLabel: label });
     await kvs.set(recordKey, { status: 'succeeded', issueKey, gapCode, resultKey: result.key, linked: result.linked, at: Date.now() });
     return { key, created: true, linkedIssueKey: result.key, linked: result.linked, idempotent: false };
   } catch (e) {
