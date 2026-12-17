@@ -12,7 +12,7 @@ done, in progress, todo.
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
 | Demo video under 5 minutes, public on YouTube, shows the app working | in progress | The first cut, https://youtu.be/vPGPf5sI3MM, still says Context Compass and is being redone as a real product demo under the new name |
-| Installation link works for judges | done | Production 2.2.0, distribution set to Sharing with anyone, Jira install target. Link in the field below |
+| Installation link works for judges | done | Production 2.4.0 with the Context Readiness name, distribution set to Sharing with anyone, Jira install target. Link in the field below |
 | App ID from the Developer Console | done | `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | in progress | Draft below |
 | Category selected with short explanation | in progress | Apps for Software Teams, write up ready in this file |
