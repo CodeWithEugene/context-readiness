@@ -11,8 +11,8 @@ done, in progress, todo.
 | Item | Status | Notes |
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
-| Demo video under 5 minutes, public on YouTube, shows the app working | in progress | Rendered at `~/Tools/OpenMontage/projects/context-compass-demo/film/renders/Context-Compass-Demo.mp4`, 2 min 20 s, 1920x1080 at 30 fps, narrated with music. Needs upload to YouTube as public |
-| Installation link works for judges | done | Production 2.1.0, distribution set to Sharing with anyone, Jira install target. Link in the field below |
+| Demo video under 5 minutes, public on YouTube, shows the app working | done | Public on YouTube at https://youtu.be/vPGPf5sI3MM, 2 min 20 s, 1920x1080 at 30 fps, narrated with music |
+| Installation link works for judges | done | Production 2.2.0, distribution set to Sharing with anyone, Jira install target. Link in the field below |
 | App ID from the Developer Console | done | `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | in progress | Draft below |
 | Category selected with short explanation | in progress | Apps for Software Teams, write up ready in this file |
@@ -20,7 +20,7 @@ done, in progress, todo.
 | Built on an existing app, explain changes | n/a | New app |
 | Teammates accepted invitations | n/a | Solo entry unless a team is added |
 | Required fields including start date, AI tools question, survey, eligibility | todo | AI tools used, Codex and Claude via Freehand agent harness, disclose honestly |
-| Marketplace listing or review ticket link | in progress | Developer Space published on the Marketplace, vendor Context Compass, vendor id 994542380. The Marketplace Create app form still showed only the artifact upload; the Forge app selector did not appear yet. Retry the Forge listing flow |
+| Marketplace listing or review ticket link | in progress | Developer Space published on the Marketplace, vendor Context Compass, vendor id 994542380. Forge app listing draft created, app id 3299194203, version 2002000. The public transition wizard is unfinished, see the Marketplace section below |
 
 ## Demo video checklist
 
@@ -57,7 +57,7 @@ https://developer.atlassian.com/console/install/61c3dd5a-b12b-4190-acfe-33417410
 ## Publishing actions still to do
 
 - Submit the Marketplace listing and paste the listing or review ticket link into the Marketplace bonus prize URL field.
-- The demo video still needs to be recorded and uploaded to YouTube.
+- Paste the YouTube link https://youtu.be/vPGPf5sI3MM into the Devpost video field.
 
 
 ## Demo film
@@ -67,7 +67,7 @@ Path, `~/Tools/OpenMontage/projects/context-compass-demo/film/renders/Context-Co
 - 2 minutes 20 seconds, 1920 by 1080, 30 fps, H.264 with AAC audio.
 - Built with hygen scaffolding, HyperFrames, KittenTTS narration in Eugene's cloned voice, and MusicGen music, the same pipeline as the past dakika demo. The hygen generator and rebuild steps are in that folder's README.
 - That folder's `README.md` has the rebuild steps.
-- To publish, upload it to YouTube as public and paste the link into the Devpost video field.
+- Published on YouTube as public at https://youtu.be/vPGPf5sI3MM on December 17. Paste the link into the Devpost video field.
 
 
 ## Marketplace and MCP status on December 16
@@ -82,7 +82,7 @@ Marketplace.
 MCP with Claude.
 
 - Endpoint shape, `https://mcp.atlassian.com/forge/61c3dd5a-b12b-4190-acfe-33417410d752`.
-- Before a client can list tools, an admin turns on each tool under Atlassian Administration, Apps, Sites, `one-atlas-dqzk`, Connected apps, Context Compass, Tools. That step is not done yet.
+- Before a client can list tools, an admin turns on each tool under Atlassian Administration, Apps, Sites, `one-atlas-dqzk`, Connected apps, Context Compass, Tools. Done on December 16, see below.
 - Client step, `claude mcp add --transport http context-compass https://mcp.atlassian.com/forge/61c3dd5a-b12b-4190-acfe-33417410d752`, then `/mcp` and complete OAuth.
 
 MCP verified end to end on December 16.
@@ -98,4 +98,4 @@ Idempotency fix found and shipped.
 - The first MCP create made a second task, PLAT-33511, because the Forge key value store is partitioned per product installation, so the Jira panel and the MCP call saw different records.
 - The fix computes the key from the issue key and gap code only, and tags every created task with a deterministic Jira label `cc-<hash>`.
 - Creation now looks up that label first, so a retry from any surface, the panel, the Rovo agent or MCP, reuses the same task. Verified, the next create returned PLAT-33510 with `created false`.
-- PLAT-33511 remains in the dev project from the test that exposed the bug. It can be closed or deleted.
+- PLAT-33511 was the duplicate from the test that exposed the bug. On December 17 its `cc-c1cc409efad9` label was removed, so the label lookup can never match it, and it was moved to Done.
