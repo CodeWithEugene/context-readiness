@@ -72,13 +72,7 @@ Built with the Atlassian Forge platform, the Atlassian Teamwork Graph, Rovo and 
 
 ## Tags
 
-Paste these comma separated into the Tags field. Total under 500 characters.
-
-```text
-atlassian forge, forge app, codegeist, codegeist 2026, teamwork graph, atlassian teamwork graph, rovo, rovo agent, atlassian mcp, mcp tools, jira, jira app, jira cloud, release readiness, ship with confidence, developer tools, devops, release management, rust wasm, webassembly, fori, app development, hackathon, atlassian developer
-```
-
-(The tags line above includes `fori` by mistake. Use this corrected list instead.)
+Paste this into the Tags field, comma separated, under 500 characters.
 
 ```text
 atlassian forge, forge app, codegeist, codegeist 2026, teamwork graph, atlassian teamwork graph, rovo, rovo agent, atlassian mcp, mcp tools, jira, jira app, jira cloud, release readiness, ship with confidence, developer tools, devops, release management, rust wasm, webassembly, app development, hackathon, atlassian developer

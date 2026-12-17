@@ -83,3 +83,18 @@ MCP with Claude.
 - Endpoint shape, `https://mcp.atlassian.com/forge/61c3dd5a-b12b-4190-acfe-33417410d752`.
 - Before a client can list tools, an admin turns on each tool under Atlassian Administration, Apps, Sites, `one-atlas-dqzk`, Connected apps, Context Compass, Tools. That step is not done yet.
 - Client step, `claude mcp add --transport http context-compass https://mcp.atlassian.com/forge/61c3dd5a-b12b-4190-acfe-33417410d752`, then `/mcp` and complete OAuth.
+
+MCP verified end to end on December 16.
+
+- The admin Tools toggle was enabled for both the Jira and the Confluence install of the app. External MCP exposure is per connection, so both were needed.
+- Claude Code connected and listed three tools, `getShipReadiness_development`, `listContextGaps_development` and `createGapTask_development`. The names carry the environment suffix because the install under test is the development install.
+- `getShipReadiness` for PLAT-33509 returned confidence 40, medium, `readyToShip false`, top gap `GOAL_UNLINKED`, two evidence items.
+- `listContextGaps` returned the same gap with its evidence ids.
+- `createGapTask` returned PLAT-33510 as an idempotent reuse after the fix below.
+
+Idempotency fix found and shipped.
+
+- The first MCP create made a second task, PLAT-33511, because the Forge key value store is partitioned per product installation, so the Jira panel and the MCP call saw different records.
+- The fix computes the key from the issue key and gap code only, and tags every created task with a deterministic Jira label `cc-<hash>`.
+- Creation now looks up that label first, so a retry from any surface, the panel, the Rovo agent or MCP, reuses the same task. Verified, the next create returned PLAT-33510 with `created false`.
+- PLAT-33511 remains in the dev project from the test that exposed the bug. It can be closed or deleted.
