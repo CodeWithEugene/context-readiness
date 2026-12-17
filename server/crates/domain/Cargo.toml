@@ -1,10 +1,10 @@
 [package]
-name = "context-compass-domain"
+name = "context-readiness-domain"
 version = "0.1.0"
 edition = "2021"
 
 [lib]
-name = "context_compass_domain"
+name = "context_readiness_domain"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

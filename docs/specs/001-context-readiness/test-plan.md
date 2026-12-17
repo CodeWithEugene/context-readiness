@@ -1,6 +1,6 @@
-# Context Compass Test Plan
+# Context Readiness Test Plan
 
-**Feature directory** `docs/specs/001-context-compass/`
+**Feature directory** `docs/specs/001-context-readiness/`
 
 Every acceptance criterion in the spec maps to at least one automated test here. A criterion with no test is not met.
 

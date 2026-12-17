@@ -2,12 +2,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const root = new URL('..', import.meta.url).pathname;
-execFileSync('cargo', ['build', '-p', 'context-compass-wasm', '--target', 'wasm32-unknown-unknown', '--release'], {
+execFileSync('cargo', ['build', '-p', 'context-readiness-wasm', '--target', 'wasm32-unknown-unknown', '--release'], {
   cwd: root,
   stdio: 'inherit',
 });
-const bytes = readFileSync(`${root}target/wasm32-unknown-unknown/release/context_compass_wasm.wasm`);
-writeFileSync(`${root}wasm/context_compass_wasm.wasm`, bytes);
+const bytes = readFileSync(`${root}target/wasm32-unknown-unknown/release/context_readiness_wasm.wasm`);
+writeFileSync(`${root}wasm/context_readiness_wasm.wasm`, bytes);
 const b64 = bytes.toString('base64');
 writeFileSync(
   `${root}src/services/wasmBundle.js`,

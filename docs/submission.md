@@ -11,7 +11,7 @@ done, in progress, todo.
 | Item | Status | Notes |
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
-| Demo video under 5 minutes, public on YouTube, shows the app working | done | Public on YouTube at https://youtu.be/vPGPf5sI3MM, 2 min 20 s, 1920x1080 at 30 fps, narrated with music |
+| Demo video under 5 minutes, public on YouTube, shows the app working | in progress | The first cut, https://youtu.be/vPGPf5sI3MM, still says Context Compass and is being redone as a real product demo under the new name |
 | Installation link works for judges | done | Production 2.2.0, distribution set to Sharing with anyone, Jira install target. Link in the field below |
 | App ID from the Developer Console | done | `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | in progress | Draft below |
@@ -20,7 +20,7 @@ done, in progress, todo.
 | Built on an existing app, explain changes | n/a | New app |
 | Teammates accepted invitations | n/a | Solo entry unless a team is added |
 | Required fields including start date, AI tools question, survey, eligibility | todo | AI tools used, Codex and Claude via Freehand agent harness, disclose honestly |
-| Marketplace listing or review ticket link | in progress | Developer Space published on the Marketplace, vendor Context Compass, vendor id 994542380. Forge app listing draft created, app id 3299194203, version 2002000. The public transition wizard is unfinished, see the Marketplace section below |
+| Marketplace listing or review ticket link | done | Submitted for approval on December 17 as Context Readiness for Jira. Listing https://marketplace.atlassian.com/apps/3299194203, review ticket https://ecosystem.atlassian.net/browse/ECOHELP-199119 |
 
 ## Demo video checklist
 
@@ -36,7 +36,7 @@ See `docs/testing-instructions.md`, written for judges.
 
 ## Draft description
 
-Context Compass tells a release manager whether a Jira issue is ready to ship. It reads the goals, people, decisions, dependencies and comments connected to the issue from the Atlassian Teamwork Graph and Jira, then returns a Ship Readiness Brief with a confidence score, the evidence behind it, the gaps that block shipping, and one click actions to close each gap.
+Context Readiness tells a release manager whether a Jira issue is ready to ship. It reads the goals, people, decisions, dependencies and comments connected to the issue from the Atlassian Teamwork Graph and Jira, then returns a Ship Readiness Brief with a confidence score, the evidence behind it, the gaps that block shipping, and one click actions to close each gap.
 
 It runs on Atlassian Forge. The readiness rules and scoring are written in Rust, compiled to WebAssembly and run inside the Forge function, with no external hosting and no Forge LLM calls. The same brief is available three ways, in the Jira issue panel, through a Rovo agent that can be mentioned in Rovo Chat, and as Atlassian MCP tools that external agents can call. Gaps become linked Jira tasks idempotently.
 
@@ -75,15 +75,15 @@ Path, `~/Tools/OpenMontage/projects/context-compass-demo/film/renders/Context-Co
 Marketplace.
 
 - The Developer Space Context Compass is now published, so the vendor profile exists on the Atlassian Marketplace. Vendor id 994542380.
-- The Forge app listing is created. On `marketplace.atlassian.com/manage/apps/create` the "Upload app" dropdown has a "Forge app" option that reveals the context-compass app selector. Listing chosen, vendor Context Compass, version 2.2.0, Jira Cloud compatibility, app key `com.codewitheugene.contextcompass`, app name Context Compass, logo uploaded, tagline "Ship readiness briefs from the Teamwork Graph", summary 239 characters, categories Software development and Project management, keywords Release Management, Work item Tracking, Automation and Reporting, more details filled, personal data answered No.
+- The Forge app listing is created. On `marketplace.atlassian.com/manage/apps/create` the "Upload app" dropdown has a "Forge app" option that reveals the context-readiness app selector. Listing chosen, vendor Context Compass, version 2.2.0, Jira Cloud compatibility, app key `com.codewitheugene.contextcompass`, app name Context Readiness, logo uploaded, tagline "Ship readiness briefs from the Teamwork Graph", summary 239 characters, categories Software development and Project management, keywords Release Management, Work item Tracking, Automation and Reporting, more details filled, personal data answered No.
 - Marketplace app id `3299194203`, version `2002000`. The listing is a draft while the public transition wizard is unfinished. The wizard is stuck on the About app step, the Next button does not advance and no validation message appears. Continue the transition at `https://marketplace.atlassian.com/manage/apps/3299194203/versions/2002000/transition`, then take the listing or review ticket link into the Marketplace bonus URL field.
 - `forge build` succeeds, build tag `b1bce8f1-e5f1-4041-9ec5-93af5d3be47a`.
 
 MCP with Claude.
 
 - Endpoint shape, `https://mcp.atlassian.com/forge/61c3dd5a-b12b-4190-acfe-33417410d752`.
-- Before a client can list tools, an admin turns on each tool under Atlassian Administration, Apps, Sites, `one-atlas-dqzk`, Connected apps, Context Compass, Tools. Done on December 16, see below.
-- Client step, `claude mcp add --transport http context-compass https://mcp.atlassian.com/forge/61c3dd5a-b12b-4190-acfe-33417410d752`, then `/mcp` and complete OAuth.
+- Before a client can list tools, an admin turns on each tool under Atlassian Administration, Apps, Sites, `one-atlas-dqzk`, Connected apps, Context Readiness, Tools. Done on December 16, see below.
+- Client step, `claude mcp add --transport http context-readiness https://mcp.atlassian.com/forge/61c3dd5a-b12b-4190-acfe-33417410d752`, then `/mcp` and complete OAuth.
 
 MCP verified end to end on December 16.
 
@@ -99,3 +99,13 @@ Idempotency fix found and shipped.
 - The fix computes the key from the issue key and gap code only, and tags every created task with a deterministic Jira label `cc-<hash>`.
 - Creation now looks up that label first, so a retry from any surface, the panel, the Rovo agent or MCP, reuses the same task. Verified, the next create returned PLAT-33510 with `created false`.
 - PLAT-33511 was the duplicate from the test that exposed the bug. On December 17 its `cc-c1cc409efad9` label was removed, so the label lookup can never match it, and it was moved to Done.
+
+## Rename to Context Readiness on December 17
+
+- The Marketplace naming check rejects any app name that contains Compass, because Compass is an Atlassian product. Context Compass for Jira was rejected too. This was the silent blocker on the About app step.
+- The app is now Context Readiness, and the Marketplace listing is Context Readiness for Jira.
+- The listing was submitted with license Commercial no charge, version not supported, our own `docs/terms.md` as customer terms, `docs/privacy.md` as the privacy statement and the README as documentation. Version 2.2.0 shows as public and the app is pending Atlassian approval, review ticket ECOHELP-199119.
+- The repository is now public at https://github.com/CodeWithEugene/context-readiness. A gitleaks scan of all 26 commits found no secrets before it went public.
+- In code, display names, crate names, the npm package name and GraphQL operation names changed. Manifest module keys such as `context-compass-agent` and `context-compass-mcp`, the `cc-` idempotency label and the Marketplace app key `com.codewitheugene.contextcompass` did not change, because existing installs, MCP tool names and created tasks depend on them.
+- The Developer Space and vendor are still named Context Compass.
+

@@ -28,7 +28,7 @@ resolver.define('getCapabilityStatus', async () => {
     if (self.ok) {
       const me = await self.json();
       const graph = await queryGraph(
-        'query contextcompass_capability($userId: ID!) { atlassianUserInTeams(userId: $userId, first: 1) { edges { node { ... on AtlassianTeam { id } } } } }',
+        'query contextreadiness_capability($userId: ID!) { atlassianUserInTeams(userId: $userId, first: 1) { edges { node { ... on AtlassianTeam { id } } } } }',
         { userId: userAri(me.accountId) }
       );
       const ok = graph.status === 200 && !graphError(graph.json);
@@ -41,6 +41,6 @@ resolver.define('getCapabilityStatus', async () => {
   return status;
 });
 
-resolver.define('getText', () => 'Context Compass');
+resolver.define('getText', () => 'Context Readiness');
 
 export const handler = resolver.getDefinitions();

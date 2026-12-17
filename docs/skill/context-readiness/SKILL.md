@@ -1,13 +1,13 @@
 ---
-name: context-compass
-description: Check whether a Jira issue is ready to ship, list its context gaps, and create linked follow up tasks, using the Context Compass tools on the Atlassian MCP server.
+name: context-readiness
+description: Check whether a Jira issue is ready to ship, list its context gaps, and create linked follow up tasks, using the Context Readiness tools on the Atlassian MCP server.
 ---
 
-# Context Compass
+# Context Readiness
 
 Use these tools when you need to answer whether a Jira issue or release is ready, what is missing before it ships, or to turn a readiness gap into a Jira task.
 
-All three tools are exposed through the Atlassian MCP server by the Context Compass Forge app. They read the Atlassian Teamwork Graph and Jira data, and act as the signed in user.
+All three tools are exposed through the Atlassian MCP server by the Context Readiness Forge app. They read the Atlassian Teamwork Graph and Jira data, and act as the signed in user.
 
 ## Tools
 

@@ -87,7 +87,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "context-compass-domain"
+name = "context-readiness-domain"
 version = "0.1.0"
 dependencies = [
  "proptest",
@@ -96,10 +96,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "context-compass-wasm"
+name = "context-readiness-wasm"
 version = "0.1.0"
 dependencies = [
- "context-compass-domain",
+ "context-readiness-domain",
  "serde_json",
 ]
 

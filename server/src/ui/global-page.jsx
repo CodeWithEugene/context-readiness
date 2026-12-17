@@ -11,7 +11,7 @@ const CAPABILITIES = [
   { key: 'graph', label: 'Teamwork Graph scopes', detail: 'read:graph:issue:jira, read:graph:user:atlassian, read:graph:team:atlassian, read:graph:goal:atlassian' },
   { key: 'jira', label: 'Jira read and write', detail: 'read:jira-work, write:jira-work for linked follow up tasks' },
   { key: 'confluence', label: 'Confluence pages', detail: 'read:graph:page:confluence for decision evidence' },
-  { key: 'agent', label: 'Rovo agent', detail: 'rovo:agent module, mention Context Compass in Rovo Chat' },
+  { key: 'agent', label: 'Rovo agent', detail: 'rovo:agent module, mention Context Readiness in Rovo Chat' },
   { key: 'mcp', label: 'Atlassian MCP tools', detail: 'rovo:mcp module, tools for external MCP clients' },
 ];
 
@@ -29,7 +29,7 @@ function Onboarding({ status }) {
     <Box xcss={card}>
       <Stack space="space.150">
         <Heading as="h3">Getting started</Heading>
-        <Text>Context Compass turns the Teamwork Graph into a ship readiness brief for any Jira issue. Open the Context Compass panel on an issue to see it.</Text>
+        <Text>Context Readiness turns the Teamwork Graph into a ship readiness brief for any Jira issue. Open the Context Readiness panel on an issue to see it.</Text>
         <Heading as="h4">What this site can do</Heading>
         {CAPABILITIES.map((c) => (
           <Status key={c.key} ok={status ? status[c.key] !== false : false} label={`${c.label}, ${c.detail}`} />
@@ -37,7 +37,7 @@ function Onboarding({ status }) {
         <Heading as="h4">Steps for a fresh site</Heading>
         <List type="ordered">
           <ListItem>Install the app in Jira. Ensure an organization admin granted the Teamwork Graph scopes.</ListItem>
-          <ListItem>Create or open a Jira issue and open the Context Compass panel from View app actions.</ListItem>
+          <ListItem>Create or open a Jira issue and open the Context Readiness panel from View app actions.</ListItem>
           <ListItem>Create a few links and a goal so the graph has evidence, or use the release view below with seeded issues.</ListItem>
           <ListItem>Ask Rovo Chat, is TD-12 ready to ship, to try the agent.</ListItem>
         </List>
@@ -105,7 +105,7 @@ const App = () => {
   }, []);
   return (
     <Stack space="space.300">
-      <Heading as="h2">Context Compass</Heading>
+      <Heading as="h2">Context Readiness</Heading>
       <Text>Build with context. Ship with confidence.</Text>
       <Onboarding status={status} />
       <ReleaseView />

@@ -1,6 +1,6 @@
 # Privacy policy
 
-Context Compass is a Forge app for Jira. It runs on Atlassian's Forge platform and stores its data inside the customer's Atlassian tenant.
+Context Readiness is a Forge app for Jira. It runs on Atlassian's Forge platform and stores its data inside the customer's Atlassian tenant.
 
 ## What the app stores
 
@@ -11,4 +11,4 @@ The app does not collect, transmit or sell personal data. It does not send data 
 
 ## Contact
 
-For privacy questions, open an issue at https://github.com/CodeWithEugene/context-compass/issues
+For privacy questions, open an issue at https://github.com/CodeWithEugene/context-readiness/issues

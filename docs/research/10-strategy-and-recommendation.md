@@ -39,9 +39,9 @@ One submission can only win one bonus, but it can be drawn from four pools. The 
 
 ## Step 2, the flagship concept
 
-### Recommended, Context Compass, working name
+### Recommended, Context Readiness, working name
 
-**One line.** Context Compass tells a release manager, before they ship, whether a Jira issue or release is really ready, by pulling the goals, decisions, people and outcomes connected to it from the Teamwork Graph and turning the gaps into actions.
+**One line.** Context Readiness tells a release manager, before they ship, whether a Jira issue or release is really ready, by pulling the goals, decisions, people and outcomes connected to it from the Teamwork Graph and turning the gaps into actions.
 
 **Persona.** A tech lead or release manager in a 20 to 500 person engineering org that uses Jira and Confluence. Their pain, before every release they spend hours assembling context from issues, docs, decisions and DMs, and still miss the one decision or blocking dependency that should have stopped the release.
 
@@ -55,7 +55,7 @@ One submission can only win one bonus, but it can be drawn from four pools. The 
 
 **Why this wins the rubric.**
 
-| Criterion | Why Context Compass scores |
+| Criterion | Why Context Readiness scores |
 | --- | --- |
 | Technological Implementation | Real graph queries, writes back to Jira, three surfaces over one core, handles empty and permission cases, idempotent writes |
 | Design | One primary flow, a clear brief screen, a gap list with actions, a seeded demo site so the judge sees value in one click |
@@ -69,11 +69,11 @@ One submission can only win one bonus, but it can be drawn from four pools. The 
 
 | Concept | Category fit | Bonus fit | Why not first |
 | --- | --- | --- | --- |
-| Decision Memory, a searchable "why did we decide this" agent over Confluence and Jira decisions | Business Teams or Software Teams | Agents, MCP, Teamwork Graph, Marketplace | Overlaps Context Compass but less tied to a decision that moves work forward. Could be a second submission if time exists |
+| Decision Memory, a searchable "why did we decide this" agent over Confluence and Jira decisions | Business Teams or Software Teams | Agents, MCP, Teamwork Graph, Marketplace | Overlaps Context Readiness but less tied to a decision that moves work forward. Could be a second submission if time exists |
 | Release Guard for regulated teams, evidence pack for healthcare or finance change approvals | Specialized Industries | Teamwork Graph, Agents, MCP, Marketplace | Strong category differentiation, higher domain risk, harder to make credible in six days |
 | Backlog Signal, priorities computed from the graph and outcomes | Software Teams | Agents, MCP, Teamwork Graph, Marketplace | Crowded field, AI Backlog for Jira already won 2025 |
 
-**Recommendation.** Build Context Compass in Apps for Software Teams, with a deliberate second look at Specialized Industries if the demo and story turn out to be stronger there. Keep Decision Memory as the one possible second submission if Context Compass is submitted by December 20 with time left.
+**Recommendation.** Build Context Readiness in Apps for Software Teams, with a deliberate second look at Specialized Industries if the demo and story turn out to be stronger there. Keep Decision Memory as the one possible second submission if Context Readiness is submitted by December 20 with time left.
 
 ## Step 3, how we beat the field
 
@@ -105,7 +105,7 @@ Recommendation. Ship Path A. Add Path B only as a stretch after submission, neve
 
 ### December 16, today
 
-- Lock the concept and write `docs/specs/001-context-compass/spec.md` through the Spec Kit flow.
+- Lock the concept and write `docs/specs/001-context-readiness/spec.md` through the Spec Kit flow.
 - Get the Atlassian API token and run `forge login`. Provision the dev site with `forge site provision`. This is a human step and is the critical path.
 - Scaffold the Forge app under `server/` with the `rovo:agent`, `action` and `rovo:mcp` modules. Deploy a hello path to the dev site.
 
@@ -157,4 +157,4 @@ Recommendation. Ship Path A. Add Path B only as a stretch after submission, neve
 
 ## The bottom line
 
-Maximize expected money by maximizing eligibility surface and execution quality in one app. Context Compass in Apps for Software Teams, running on Forge, consuming the Teamwork Graph, shipped as a Rovo agent and an MCP tool set, submitted to the Marketplace, with a plug and play demo and a three and a half minute video. One submission, four bonus pools, and a genuine shot at first place in the least crowded part of the Software Teams field, which is context and release readiness rather than another triage bot.
+Maximize expected money by maximizing eligibility surface and execution quality in one app. Context Readiness in Apps for Software Teams, running on Forge, consuming the Teamwork Graph, shipped as a Rovo agent and an MCP tool set, submitted to the Marketplace, with a plug and play demo and a three and a half minute video. One submission, four bonus pools, and a genuine shot at first place in the least crowded part of the Software Teams field, which is context and release readiness rather than another triage bot.

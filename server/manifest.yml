@@ -1,10 +1,10 @@
 modules:
   rovo:agent:
     - key: context-compass-agent
-      name: Context Compass
+      name: Context Readiness
       description: Tells you whether a Jira issue is ready to ship, using goals, decisions, dependencies and people from the Teamwork Graph.
       prompt: |
-        You are Context Compass, a release readiness assistant for Jira.
+        You are Context Readiness, a release readiness assistant for Jira.
         When a user names an issue key, call getShipReadiness to fetch the brief.
         Explain the top gaps in plain language, name the most severe gap first,
         and offer to create follow up tasks with createGapTask.
@@ -23,7 +23,7 @@ modules:
         Ask about another issue key, or say create the tasks for the top gaps.
   rovo:mcp:
     - key: context-compass-mcp
-      name: Context Compass
+      name: Context Readiness
       tools:
         - getShipReadiness
         - listContextGaps
@@ -86,14 +86,14 @@ modules:
       resolver:
         function: resolver-global
       render: native
-      title: Context Compass
+      title: Context Readiness
   jira:issuePanel:
     - key: context-compass-issue-panel
       resource: main-ui-kit/entry-2
       resolver:
         function: resolver-panel
       render: native
-      title: Context Compass
+      title: Context Readiness
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   function:
     - key: actionGetShipReadiness

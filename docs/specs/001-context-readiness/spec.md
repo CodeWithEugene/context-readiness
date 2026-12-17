@@ -1,11 +1,11 @@
-# Context Compass Feature Specification
+# Context Readiness Feature Specification
 
 
 **Created** 2026-12-16
 
 **Status** Draft, ready for plan
 
-**Input** Build Context Compass, a Forge app for Codegeist 2026 (Apps for Software Teams). It turns Atlassian Teamwork Graph context into a Ship Readiness Brief for a Jira issue or version, exposes the same context through a Jira panel, a Rovo agent and Atlassian MCP tools, and is destined for the Marketplace. Target one grand prize and all four bonus prizes.
+**Input** Build Context Readiness, a Forge app for Codegeist 2026 (Apps for Software Teams). It turns Atlassian Teamwork Graph context into a Ship Readiness Brief for a Jira issue or version, exposes the same context through a Jira panel, a Rovo agent and Atlassian MCP tools, and is destined for the Marketplace. Target one grand prize and all four bonus prizes.
 
 ---
 
@@ -15,7 +15,7 @@ A release manager or tech lead looks at a Jira issue or a version and asks one q
 
 The answer today is scattered across issue links, comments, Confluence decisions, goals, owners, past incidents and people's heads. The context exists in the Teamwork Graph, but nothing turns it into a decision.
 
-Context Compass answers with a **Ship Readiness Brief**. It pulls the connected context from the Teamwork Graph, lists the evidence that supports shipping, finds the gaps (a missing decision, an unowned dependency, an unlinked goal, a stale review, an unresolved blocker), turns every gap into a concrete next action, and gives a confidence signal that explains itself.
+Context Readiness answers with a **Ship Readiness Brief**. It pulls the connected context from the Teamwork Graph, lists the evidence that supports shipping, finds the gaps (a missing decision, an unowned dependency, an unlinked goal, a stale review, an unresolved blocker), turns every gap into a concrete next action, and gives a confidence signal that explains itself.
 
 The same context is available on three surfaces that share one core. A Jira issue panel for the release manager. A Rovo agent you can mention or assign. Atlassian MCP tools for external agents such as Claude or Cursor.
 
@@ -57,7 +57,7 @@ Why now. Codegeist 2026's theme is Build with context, Ship with confidence. Atl
 
 ### 4.1 Flow A, brief for a Jira issue (primary)
 
-1. The user opens any Jira issue. The Context Compass panel appears in the issue view sidebar.
+1. The user opens any Jira issue. The Context Readiness panel appears in the issue view sidebar.
 2. The panel loads and shows the last brief if one exists, then a Refresh button.
 3. On first run the panel calls the Forge function `getReadiness`.
 4. The function resolves the issue context through the Teamwork Graph with a saved Cypher query. It looks for the issue, its linked work items, attached goals, relevant Confluence decisions, teams and people.
@@ -76,7 +76,7 @@ Why now. Codegeist 2026's theme is Build with context, Ship with confidence. Atl
 
 ### 4.3 Flow C, asking the Rovo agent
 
-1. In Rovo Chat the user selects Context Compass or mentions it, for example "is TD-12 ready to ship?".
+1. In Rovo Chat the user selects Context Readiness or mentions it, for example "is TD-12 ready to ship?".
 2. The agent calls the `getShipReadiness` action with the issue key.
 3. The action returns a compact structured summary. The agent answers in plain language, naming the top gaps and linking the issue.
 4. "Create the tasks for those gaps" calls `createGapTask` for each confirmed gap, one by one.
@@ -84,8 +84,8 @@ Why now. Codegeist 2026's theme is Build with context, Ship with confidence. Atl
 
 ### 4.4 Flow D, MCP tools in an external agent
 
-1. An MCP compatible client is connected to the Atlassian MCP server for the site with Context Compass installed.
-2. The client lists tools. Context Compass contributes `get_ship_readiness`, `list_context_gaps` and `create_gap_task`.
+1. An MCP compatible client is connected to the Atlassian MCP server for the site with Context Readiness installed.
+2. The client lists tools. Context Readiness contributes `get_ship_readiness`, `list_context_gaps` and `create_gap_task`.
 3. The user asks their own agent "what is blocking TD-12?" and the agent calls `get_ship_readiness` with the issue key.
 4. The tool returns the same brief data as the panel, in a stable JSON schema, and the external agent answers.
 5. The app exposes a public `SKILL.md` that tells third party agents how and when to use these tools.
@@ -100,7 +100,7 @@ Why now. Codegeist 2026's theme is Build with context, Ship with confidence. Atl
 
 ### 4.6 Flow F, version readiness (secondary)
 
-1. The user opens the Context Compass global page and picks a version or selects issue keys.
+1. The user opens the Context Readiness global page and picks a version or selects issue keys.
 2. The app aggregates briefs for all issues in the version into one release view, sorted by the biggest gaps first.
 3. The user can create tasks for all confirmed gaps in one batch, with idempotency per issue.
 
@@ -195,7 +195,7 @@ All function outputs follow one JSON schema per entity, shared between backend a
 
 ### 8.2 Rovo agent contract
 
-- Agent key `context-compass-agent`, name Context Compass.
+- Agent key `context-compass-agent`, name Context Readiness.
 - Actions are `getShipReadiness`, `listContextGaps`, `createGapTask` and `explainEvidence`.
 - Action inputs validated. Issue keys are validated against Jira before any read or write.
 - Errors return a stable error code the agent can explain, never a stack trace.
@@ -343,7 +343,7 @@ The detailed matrix is in `test-plan.md`. Summary.
 
 Each criterion is testable without interpretation. Every one maps to at least one automated test in `test-plan.md`.
 
-- **AC-01** The app installs on a fresh Jira site from the installation link and shows the Context Compass issue panel on any issue.
+- **AC-01** The app installs on a fresh Jira site from the installation link and shows the Context Readiness issue panel on any issue.
 - **AC-02** With a cached brief present, the panel renders it in under 500 ms and marks it fresh or stale correctly.
 - **AC-03** `getReadiness` returns a brief with confidence, evidence and gaps for an issue with linked context in the Teamwork Graph.
 - **AC-04** Every evidence item carries a source type, source id and URL, and every URL resolves to a real Atlassian object for the viewer.
@@ -362,7 +362,7 @@ Each criterion is testable without interpretation. Every one maps to at least on
 - **AC-17** The app makes no external egress and contains no Forge LLM call.
 - **AC-18** The manifest includes `rovo:agent`, `action`, `rovo:mcp`, the Teamwork Graph scopes and, if used, `rovo:skill` with `app.rovo` metadata, and `forge lint` passes.
 - **AC-19** Cold and warm `getReadiness` latencies meet the budgets in section 12 on the dev site.
-- **AC-20** `docs/specs/001-context-compass/` documents, README and testing instructions match the shipped behaviour.
+- **AC-20** `docs/specs/001-context-readiness/` documents, README and testing instructions match the shipped behaviour.
 
 ## 19. Risks, assumptions and open questions
 

@@ -8,17 +8,17 @@ On camera or voice over. A release manager is about to ship. They ask, is this r
 
 ## 0:20 to 0:50, the promise
 
-Context Compass answers that question in seconds from the Teamwork Graph. Show one sentence on screen. Build with context, ship with confidence.
+Context Readiness answers that question in seconds from the Teamwork Graph. Show one sentence on screen. Build with context, ship with confidence.
 
 ## 0:50 to 2:30, the live demo
 
-1. Open Jira issue PLAT-33509. Click View app actions, then Context Compass. The panel opens.
+1. Open Jira issue PLAT-33509. Click View app actions, then Context Readiness. The panel opens.
 2. Show the confidence score, the freshness chip, the gaps sorted by severity and the evidence list.
 3. Expand a gap with Show evidence.
 4. Click Create follow up task. Show the new linked task key PLAT-33510. Click again and show it reuses the same task, no duplicate.
-5. Open Rovo Chat, ask the Context Compass agent, is PLAT-33509 ready to ship. Show the agent answer with gaps and confidence. Ask it to create the tasks.
+5. Open Rovo Chat, ask the Context Readiness agent, is PLAT-33509 ready to ship. Show the agent answer with gaps and confidence. Ask it to create the tasks.
 6. Open the MCP tools, list get_ship_readiness, list_context_gaps and create_gap_task, and call get_ship_readiness.
-7. Open the Context Compass global page, show onboarding and the release readiness table for several issues.
+7. Open the Context Readiness global page, show onboarding and the release readiness table for several issues.
 
 ## 2:30 to 3:00, under the hood
 

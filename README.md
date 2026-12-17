@@ -1,14 +1,14 @@
-# Context Compass
+# Context Readiness
 
 **Build with context. Ship with confidence.**
 
-Context Compass is our entry for [Codegeist 2026](https://codegeist2026.devpost.com/), Atlassian's annual hackathon. It is a Forge app that tells a release manager whether a Jira issue or a release is really ready to ship, by pulling the goals, decisions, people and outcomes connected to it from the Atlassian Teamwork Graph and turning every gap into a concrete action.
+Context Readiness is our entry for [Codegeist 2026](https://codegeist2026.devpost.com/), Atlassian's annual hackathon. It is a Forge app that tells a release manager whether a Jira issue or a release is really ready to ship, by pulling the goals, decisions, people and outcomes connected to it from the Atlassian Teamwork Graph and turning every gap into a concrete action.
 
 ## What we are building
 
 A tech lead or release manager opens a Jira issue or a version and asks one question. What am I missing before this ships?
 
-Context Compass answers with a Ship Readiness Brief.
+Context Readiness answers with a Ship Readiness Brief.
 
 - The evidence that matters, linked goals, prior decisions, dependent work, owners and comparable past outcomes, pulled from the Teamwork Graph.
 - The gaps, a missing decision, an unowned dependency, an unlinked goal, a stale review, an unresolved blocker.
@@ -23,7 +23,7 @@ Why it can win, the app uses the 2026 theme literally, combines the Teamwork Gra
 
 ## Status
 
-Research complete. Specification in progress under `docs/specs/001-context-compass/`. The Forge app is not built yet.
+Research complete. Specification in progress under `docs/specs/001-context-readiness/`. The Forge app is not built yet.
 
 ## The Codegeist 2026 challenge
 

@@ -1,7 +1,7 @@
 import api from '@forge/api';
 
 export const ISSUE_GOALS_QUERY = `
-query contextcompass_issueGoals($id: ID!) {
+query contextreadiness_issueGoals($id: ID!) {
   jiraWorkItemGoals(id: $id, first: 25) {
     edges { node { ... on AtlassianGoal { id key name url owner { ... on AtlassianUser { accountId name } } } } }
   }
@@ -9,7 +9,7 @@ query contextcompass_issueGoals($id: ID!) {
 `;
 
 export const ISSUE_HIERARCHY_QUERY = `
-query contextcompass_issueHierarchy($id: ID!) {
+query contextreadiness_issueHierarchy($id: ID!) {
   jiraWorkItemHierarchy(id: $id, first: 25) {
     edges { node { ... on JiraWorkItem { id key summary webUrl status { name statusCategory { name } } assignee { ... on AtlassianUser { accountId name } } issueType { name } } } }
   }
@@ -17,7 +17,7 @@ query contextcompass_issueHierarchy($id: ID!) {
 `;
 
 export const ISSUE_COMMENTS_QUERY = `
-query contextcompass_issueComments($id: ID!) {
+query contextreadiness_issueComments($id: ID!) {
   jiraWorkItemComments(id: $id, since: "P180D", first: 25) {
     edges { node { ... on JiraWorkItemComment { id content webUrl createdAt author { ... on AtlassianUser { accountId name } } } } }
   }
@@ -25,7 +25,7 @@ query contextcompass_issueComments($id: ID!) {
 `;
 
 export const USER_TEAMS_QUERY = `
-query contextcompass_userTeams($userId: ID!) {
+query contextreadiness_userTeams($userId: ID!) {
   atlassianUserInTeams(userId: $userId, first: 25) {
     edges { node { ... on AtlassianTeam { id displayName } } }
   }

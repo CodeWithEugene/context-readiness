@@ -1,6 +1,6 @@
-# Context Compass Tasks
+# Context Readiness Tasks
 
-**Feature directory** `docs/specs/001-context-compass/`
+**Feature directory** `docs/specs/001-context-readiness/`
 
 **Legend** `[ ]` todo, `[x]` done. Each task names its files and its verification step. Tasks are ordered so each one ends in a verifiable state. Priorities follow the spec, P1 first.
 
@@ -45,7 +45,7 @@
 - [x] **T023**, `action` module entries in `server/manifest.yml` for `getShipReadiness`, `listContextGaps`, `createGapTask`, `explainEvidence`, with inputs, action verbs and descriptions. Verification, `forge lint` passes and the actions appear in the app's action list.
 - [x] **T024**, `rovo:agent` module, key `context-compass-agent`, prompt, conversation starters, actions wired. Verification, the agent appears in Rovo Chat on the dev site and answers "is TD-2 ready to ship" with a gap list.
 - [x] **T025**, `rovo:mcp` module exposing the actions as tools, Jira only install. Verification, tools are listed and callable from Rovo Studio custom agent and from an MCP client, acceptance test AC-11.
-- [ ] **T026**, Public `SKILL.md` at `docs/skill/context-compass/SKILL.md` describing when and how external agents call the tools. Verification, a peer reviews it and it contains no internal identifiers.
+- [ ] **T026**, Public `SKILL.md` at `docs/skill/context-readiness/SKILL.md` describing when and how external agents call the tools. Verification, a peer reviews it and it contains no internal identifiers.
 - [ ] **T027**, Optional `rovo:skill` module with `app.rovo` metadata and a name of 55 characters or fewer. Verification, deploy succeeds and `forge lint` passes.
 
 ## Phase 5, P1 onboarding and demo seed

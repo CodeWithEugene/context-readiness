@@ -66,8 +66,8 @@ export async function createGapTaskAction(req) {
     const result = await createTaskForGap({
       issueKey,
       gapCode,
-      summary: `Context Compass follow up, ${gapCode}`,
-      description: `Raised from the Context Compass readiness brief for ${issueKey}, gap ${gapCode}.`,
+      summary: `Context Readiness follow up, ${gapCode}`,
+      description: `Raised from the Context Readiness readiness brief for ${issueKey}, gap ${gapCode}.`,
     });
     return { issueKey, gapCode, created: result.created, linkedIssueKey: result.linkedIssueKey, linked: result.linked, idempotent: result.idempotent };
   } catch (e) {

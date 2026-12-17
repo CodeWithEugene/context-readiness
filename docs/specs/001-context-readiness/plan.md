@@ -1,6 +1,6 @@
-# Context Compass Implementation Plan
+# Context Readiness Implementation Plan
 
-**Feature directory** `docs/specs/001-context-compass/`
+**Feature directory** `docs/specs/001-context-readiness/`
 
 **Created** 2026-12-16
 
@@ -69,10 +69,10 @@ Every file this feature creates or touches.
 
 | Path | Purpose |
 | --- | --- |
-| `docs/specs/001-context-compass/spec.md` | This feature spec |
-| `docs/specs/001-context-compass/plan.md` | This plan |
-| `docs/specs/001-context-compass/tasks.md` | Task list |
-| `docs/specs/001-context-compass/test-plan.md` | Test matrix |
+| `docs/specs/001-context-readiness/spec.md` | This feature spec |
+| `docs/specs/001-context-readiness/plan.md` | This plan |
+| `docs/specs/001-context-readiness/tasks.md` | Task list |
+| `docs/specs/001-context-readiness/test-plan.md` | Test matrix |
 | `docs/decisions/0001-rust-via-wasm-forge-native.md` | Decision record for the architecture |
 | `docs/submission.md` | Submission tracker, created with the checklist from the rules |
 | `docs/demo.md` | Demo video script and storyboard |
@@ -224,7 +224,7 @@ Weights and penalties live in one file in the domain crate and are covered by pr
 
 ## 8. Contracts and schemas
 
-- `docs/specs/001-context-compass/contracts/` holds the JSON schemas for `ReadinessBrief`, `Gap`, `Evidence` and each function input and output. Rust types are the source of truth, the schema is generated or checked against them in tests.
+- `docs/specs/001-context-readiness/contracts/` holds the JSON schemas for `ReadinessBrief`, `Gap`, `Evidence` and each function input and output. Rust types are the source of truth, the schema is generated or checked against them in tests.
 - The Rovo actions and the MCP tools reuse the same schemas. Tests assert shape equality across the three entry points.
 - Error codes are the enum in the spec section 8.4, mapped once in `server/src/config/errors.ts`.
 

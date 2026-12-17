@@ -7,7 +7,7 @@
 ## What we proved
 
 - `api.asUser().requestTeamworkGraph(query, variables)` works from a Forge UI resolver on `one-atlas-dqzk.atlassian.net`.
-- The issue panel only runs when opened from the Jira issue view through **View app actions** then **Context Compass**. It does not render inline on the page by default.
+- The issue panel only runs when opened from the Jira issue view through **View app actions** then **Context Readiness**. It does not render inline on the page by default.
 - Success requires the app installed in Jira. The app was also installed in Confluence because the `read:graph:page:confluence` scope is a Confluence product scope. A Jira only install would need to drop that scope.
 - `atlassianUserInTeams(userId)` returns real data. The dev site has 10 teams, including Team Pulse, Team Echo, Team Atlas, Team Vault, Team Orbit, Team Nova, Legal, People Services, Sales and Marketing.
 - `atlassianUserWorkItems(userId)` returns real work items, including TD-1 and PLAT-33509.
@@ -16,7 +16,7 @@
 
 ## Hard requirements discovered
 
-1. Every GraphQL operation name must match `[company]_[operation]` with company at least 3 characters and operation at least 4 characters. For example `contextcompass_issueGoals`. Without this the gateway returns a DataFetchingException.
+1. Every GraphQL operation name must match `[company]_[operation]` with company at least 3 characters and operation at least 4 characters. For example `contextreadiness_issueGoals`. Without this the gateway returns a DataFetchingException.
 2. The `AtlassianGoalType` field needs a subselection, for example `goalType { name }`. Leaving it scalar fails validation.
 3. The issue ARI format is `ari:cloud:jira:<cloudId>:issue/<issueId>`, with the cloudId from `https://<site>/_edge/tenant_info`.
 4. The dev site cloudId is `e599020b-42ff-49d7-943b-cf58d4a16cdc`.
@@ -27,7 +27,7 @@
 
 From the live SDL at `https://one-atlas-dqzk.atlassian.net/gateway/api/graphql/twg/schema` with `Accept: text/plain`. API tokens cannot call the GraphQL endpoint, only Forge apps can.
 
-Curated queries most useful for Context Compass.
+Curated queries most useful for Context Readiness.
 
 | Query | Returns | Uses |
 | --- | --- | --- |

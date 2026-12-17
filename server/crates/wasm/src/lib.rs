@@ -1,4 +1,4 @@
-use context_compass_domain::{compute_brief, create_task_key, parse_snapshot};
+use context_readiness_domain::{compute_brief, create_task_key, parse_snapshot};
 
 #[no_mangle]
 pub extern "C" fn alloc(len: usize) -> *mut u8 {

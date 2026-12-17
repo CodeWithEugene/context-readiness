@@ -60,8 +60,8 @@ function Brief({ brief }) {
       const result = await invoke('createGapTask', {
         issueKey: brief.issueKey,
         gapCode: gap.code,
-        summary: `Context Compass follow up, ${gap.title}`,
-        description: `${gap.detail}\n\nRaised from the Context Compass readiness brief for ${brief.issueKey}.`,
+        summary: `Context Readiness follow up, ${gap.title}`,
+        description: `${gap.detail}\n\nRaised from the Context Readiness readiness brief for ${brief.issueKey}.`,
       });
       if (result.error) setNotice({ type: 'error', text: `Could not create the task, ${result.error}` });
       else setNotice({ type: 'success', text: `Task ${result.linkedIssueKey} created and linked${result.idempotent ? ' (existing task reused)' : ''}.` });
@@ -75,7 +75,7 @@ function Brief({ brief }) {
   return (
     <Stack space="space.200">
       <Inline space="space.100" alignBlock="center" shouldWrap>
-        <Heading as="h3">Context Compass</Heading>
+        <Heading as="h3">Context Readiness</Heading>
       </Inline>
       <Text>{brief.summary ? `Readiness for ${brief.issueKey}, ${brief.summary}` : `Readiness for ${brief.issueKey}`}</Text>
       <ConfidenceBadge brief={brief} />
@@ -132,7 +132,7 @@ const App = () => {
   if (state.loading) {
     return (
       <Stack space="space.200">
-        <Heading as="h3">Context Compass</Heading>
+        <Heading as="h3">Context Readiness</Heading>
         <Inline space="space.100" alignBlock="center">
           <Spinner size="small" />
           <Text>Reading context from the Teamwork Graph</Text>
@@ -144,7 +144,7 @@ const App = () => {
   if (state.error) {
     return (
       <Stack space="space.200">
-        <Heading as="h3">Context Compass</Heading>
+        <Heading as="h3">Context Readiness</Heading>
         <SectionMessage appearance="error" title="Could not build the brief">
           <Text>{`${state.error.error}${state.error.requestId ? `, request ${state.error.requestId}` : ''}`}</Text>
         </SectionMessage>

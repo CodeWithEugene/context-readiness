@@ -8,7 +8,7 @@
     "@forge/storage": "^2.0.3",
     "react": "^18.2.0"
   },
-  "name": "context-compass",
+  "name": "context-readiness",
   "version": "0.1.0",
   "private": true,
   "scripts": {
