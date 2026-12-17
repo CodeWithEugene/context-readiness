@@ -1,5 +1,7 @@
 # Devpost submission tracker
 
+Submitted on December 17, 2026 at https://devpost.com/software/context-readiness-for-jira. It can still be edited until the deadline, December 22, 2026 at 3pm EST.
+
 Every field from the official Codegeist 2026 checklist, with status. Update this file as the submission is filled.
 
 ## Status legend
@@ -14,12 +16,12 @@ done, in progress, todo.
 | Demo video under 5 minutes, public on YouTube, shows the app working | done | Public at https://youtu.be/8RdTk81WyHY, 2 min 9 s, 4K. A real demo of PLAT-33512 going from 0 to 60, see `docs/demo.md` |
 | Installation link works for judges | done | Production 2.5.0 with the Context Readiness name, panel polish and logo icon, distribution set to Sharing with anyone, Jira install target. Link in the field below |
 | App ID from the Developer Console | done | `61c3dd5a-b12b-4190-acfe-33417410d752` |
-| Description explains features and how it meets the tech requirement | in progress | Draft below |
-| Category selected with short explanation | in progress | Apps for Software Teams, write up ready in this file |
-| Bonus prizes selected, with write up | todo | Best Agents, Best Atlassian MCP, Best Teamwork Graph integration, Best Marketplace published app |
+| Description explains features and how it meets the tech requirement | done | Project story and technology answer on Devpost |
+| Category selected with short explanation | done | Apps for Software Teams |
+| Bonus prizes selected, with write up | done | Devpost allows one bonus prize per entry. Entered Best app with Atlassian MCP |
 | Built on an existing app, explain changes | n/a | New app |
-| Teammates accepted invitations | n/a | Solo entry unless a team is added |
-| Required fields including start date, AI tools question, survey, eligibility | todo | AI tools used, Codex and Claude via Freehand agent harness, disclose honestly |
+| Teammates accepted invitations | n/a | Submitted as an individual |
+| Required fields including start date, AI tools question, survey, eligibility | done | Individual, Kenya, start date December 16, 2026, new project, AI tools disclosed, eligibility confirmed by the entrant |
 | Marketplace listing or review ticket link | done | Submitted for approval on December 17 as Context Readiness for Jira. Listing https://marketplace.atlassian.com/apps/3299194203, review ticket https://ecosystem.atlassian.net/browse/ECOHELP-199119 |
 
 ## Demo video checklist
