@@ -1,54 +1,49 @@
 ---
 name: context-readiness
-description: Check whether a Jira issue is ready to ship, list its context gaps, and create linked follow up tasks, using the Context Readiness tools on the Atlassian MCP server.
+description: Check whether a Jira work item or a whole release is ready to ship, list the gaps, create linked follow up tasks and record the ship decision, using the Context Readiness tools on the Atlassian MCP server.
 ---
 
 # Context Readiness
 
-Use these tools when you need to answer whether a Jira issue or release is ready, what is missing before it ships, or to turn a readiness gap into a Jira task.
+Use these tools to answer whether a Jira work item or release is ready, what is missing before it ships, to turn a gap into a Jira task, or to record a ship or hold decision.
 
-All three tools are exposed through the Atlassian MCP server by the Context Readiness Forge app. They read the Atlassian Teamwork Graph and Jira data, and act as the signed in user.
+The Context Readiness Forge app exposes all six tools through the Atlassian MCP server. They read the Atlassian Teamwork Graph and Jira, and act as the signed in user.
+
+## Setup
+
+1. A site admin turns the tools on under Atlassian Administration, Apps, Sites, the site, Connected apps, Context Readiness.
+2. Add the endpoint the app shows on its page in Jira to your MCP client. It has the form `https://mcp.atlassian.com/forge/<app id>`.
 
 ## Tools
 
-### get_ship_readiness
+| Tool | Use it when | Input |
+| --- | --- | --- |
+| `getShipReadiness` | The user asks if a work item is ready | `issueKey` |
+| `getReleaseReadiness` | The user asks about a release, a fix version or a project | `projectKey`, optional `versionName` |
+| `listContextGaps` | The user wants every gap, including accepted risks | `issueKey` |
+| `explainEvidence` | The user asks why, or where the evidence came from | `issueKey` |
+| `createGapTask` | The user agrees to a follow up task for a gap | `issueKey`, `gapCode` |
+| `recordShipDecision` | The user clearly says to record a ship or a hold | `issueKey`, `decision` (`ship` or `hold`), optional `note` |
 
-Use when the user asks whether an issue is ready to ship, or wants a readiness summary.
+## What comes back
 
-Input.
-- `issueKey`, string, required, for example `PLAT-33509`.
+`getShipReadiness` returns a `readiness` score from 0 to 100, a `verdict` of `ready`, `almost` or `not_ready`, a one sentence `headline`, the top open gaps, the number of accepted risks, how many context signals were found and how many context items came from the Teamwork Graph.
 
-Returns the issue key, a confidence score from 0 to 100 with a label, a freshness value of fresh or partial, a `readyToShip` boolean, the top five gaps with code, severity, title, detail and suggested action, and the evidence count.
+Each gap has a `code`, a `severity`, a `title`, a `detail` sentence and the `penalty` it takes off the score. Gap codes are `BLOCKED_BY_OPEN`, `HIDDEN_BLOCKER`, `DEPENDENCY_UNOWNED`, `CHILD_OPEN`, `NO_OWNER`, `GOAL_UNLINKED`, `GOAL_OFF_TRACK`, `DECISION_MISSING`, `REVIEW_OPEN`, `REVIEW_STALE`, `REVIEW_CHANGES_REQUESTED`, `DEPLOY_FAILED`, `COMMENT_UNRESOLVED`, `OVERDUE`, `OWNER_OVERLOADED` and `THIN_CONTEXT`.
 
-### list_context_gaps
-
-Use when the user asks what is blocking an issue, or wants every gap listed.
-
-Input.
-- `issueKey`, string, required.
-
-Returns every gap for the issue with code, severity, title, detail, suggested action and evidence ids. Gap codes include `NO_OWNER`, `BLOCKED_BY_OPEN`, `GOAL_UNLINKED`, `DECISION_MISSING`, `REVIEW_STALE`, `DEPENDENCY_UNOWNED` and `COMMENT_UNRESOLVED`.
-
-### create_gap_task
-
-Use when the user confirms they want a follow up task for a specific gap. Confirm with the user before calling it.
-
-Input.
-- `issueKey`, string, required.
-- `gapCode`, string, required, one of the gap codes above.
-
-Returns the linked Jira task key and whether it was created now or reused. Repeating the same call returns the same task, so it is safe to retry.
+`getReleaseReadiness` returns one verdict for the release, the counts of ready, almost and not ready work items, and the work items worst first. A release is as ready as its weakest work item.
 
 ## Example flow
 
-1. The user asks, is PLAT-33509 ready to ship?
-2. Call `get_ship_readiness` with `{"issueKey": "PLAT-33509"}`.
-3. Report the confidence and the top gap in one sentence.
-4. If the user then says, create the tasks, call `create_gap_task` for each gap code they approve.
-5. Report the created task keys and the links.
+1. The user asks, is PLAT-12 ready to ship.
+2. Call `getShipReadiness` with `{"issueKey": "PLAT-12"}`.
+3. Lead with the verdict and the score, then name the worst open gap.
+4. If the user says create the tasks, call `createGapTask` once per gap they approve.
+5. If the user says record it, call `recordShipDecision`.
 
-## Notes
+## Rules
 
 - Never invent gaps or evidence. Quote only what the tools return.
-- If a tool returns `ISSUE_NOT_FOUND` or `PERMISSION_DENIED`, tell the user plainly and ask for a different issue key.
-- A partial freshness value means the Teamwork Graph returned no data for this issue, so the brief uses Jira data only. Say so when reporting.
+- `createGapTask` and `recordShipDecision` write to Jira. Confirm with the user first. Both are safe to repeat, the same gap gives the same task and the same decision is recorded once.
+- On `ISSUE_NOT_FOUND` or `PERMISSION_DENIED`, say so plainly and ask for another key.
+- A `freshness` of `partial` means the Teamwork Graph returned nothing for this work item, so the brief rests on Jira data. Say so.

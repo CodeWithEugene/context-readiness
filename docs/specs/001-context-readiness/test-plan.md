@@ -4,6 +4,24 @@
 
 Every acceptance criterion in the spec maps to at least one automated test here. A criterion with no test is not met.
 
+## 0. Status on December 17, 2026, version 3
+
+What is automated today, and what was checked by hand. The matrix in section 1 is the target, this section is the truth.
+
+| Area | How it is proven | Where |
+| --- | --- | --- |
+| Every rule, the score, the verdict, waivers, sorting, the release rollup | 22 Rust unit tests | `server/crates/domain/src/tests.rs` |
+| Score formula, determinism, critical gap never ready, waiver never lowers the score, sort order, parser never panics | 6 property tests with `proptest` | same file |
+| Atlassian Document Format flattening, site id resolution, link mapping and merging, pull request and deployment mapping, stored record validation, fallback flags, overdue, decision comments | 13 JavaScript tests | `server/test/snapshot.test.js` |
+| The WebAssembly boundary, a real snapshot scored by the Rust core, malformed input | 2 JavaScript tests | same file |
+| Manifest, modules and scopes | `forge lint` | `pnpm run check` |
+| Install from the public link on a fresh production install | By hand on the dev site, December 17 | `docs/submission.md` |
+| Sample release on a software project and a service project | By hand | same |
+| Create task, reuse on second click, accept risk, reopen, record decision | By hand in the panel | same |
+| Rovo agent calling `getShipReadiness` and `getReleaseReadiness` | By hand in Rovo Chat | same |
+
+Not done. Line coverage and mutation score are not measured. There are no automated end to end, load, concurrency or accessibility tests. MCP was verified end to end on version 2 and not yet re-verified on the judge copy.
+
 ## 1. Coverage matrix, acceptance criteria to tests
 
 | AC | Test id | Level | What it asserts |

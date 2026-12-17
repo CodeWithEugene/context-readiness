@@ -9,6 +9,76 @@
 
 ---
 
+## 0. Amendment for version 3, December 17, 2026
+
+This section records what changed after the first submission. Where it disagrees with a later section, this section wins. The reasons are in `docs/decisions/0004-judge-copy.md` and `docs/decisions/0005-readiness-score-and-graph-depth.md`.
+
+### 0.1 Score and verdict
+
+- The score is 100 minus a fixed penalty per open gap. Critical 30, high 20, medium 10, low 5. It never goes below 0.
+- Verdict. Not ready when any critical gap is open or the score is under 50. Almost ready when any high gap is open or the score is under 80. Ready otherwise.
+- A waived gap costs nothing and stays listed as an accepted risk.
+
+### 0.2 Rules
+
+| Code | Severity | Fires when | Source |
+| --- | --- | --- | --- |
+| `BLOCKED_BY_OPEN` | critical | A direct blocker is not done | Jira, graph |
+| `HIDDEN_BLOCKER` | high | An open blocker of a direct blocker exists, one hop further out | Graph, Jira as fallback |
+| `DEPENDENCY_UNOWNED` | medium | An open blocker has no assignee | Jira, graph |
+| `CHILD_OPEN` | medium | Any child work item is not done, one gap with a count | Jira, graph |
+| `NO_OWNER` | high | The work item has no assignee | Jira |
+| `GOAL_UNLINKED` | low | No Atlassian goal is linked | Graph |
+| `GOAL_OFF_TRACK` | medium | The newest update of a linked goal is off track, at risk, paused or cancelled | Graph |
+| `DECISION_MISSING` | high | The label asks for a decision and no page or document is linked | Jira |
+| `REVIEW_CHANGES_REQUESTED` | high | An open pull request has changes requested | Graph |
+| `REVIEW_STALE` | medium | An open pull request has not moved for more than 7 days | Graph |
+| `REVIEW_OPEN` | medium | A linked pull request is open or draft | Graph |
+| `DEPLOY_FAILED` | critical | The newest linked deployment failed or was rolled back | Graph |
+| `COMMENT_UNRESOLVED` | medium | The newest comment contains a question mark | Graph, Jira as fallback |
+| `OVERDUE` | low | The due date has passed and the work is not done | Jira |
+| `OWNER_OVERLOADED` | low | The owner has more than 10 open work items | Graph |
+| `THIN_CONTEXT` | medium | Fewer than 3 of the 7 context signals were found | Both |
+
+The seven context signals are owner, goal, dependencies, discussion, decision record, code and deploys, and team.
+
+### 0.3 New flows
+
+- **Flow G, accept a risk.** The user selects Accept risk on a gap and gives a reason. The app stores `{gapId, reason, by, at}` in the Jira issue property `context-readiness`. An empty reason is refused. Accepting the same gap again replaces the reason. Reopen removes it. A waiver for a gap that no longer exists has no effect.
+- **Flow H, record the decision.** The user selects Record ship or Record hold. The app recomputes the brief, posts a comment with the score, open gaps, accepted risks and context counts, and stores the decision in the same property. The same decision by the same person at the same score and gap count is recorded once. A decision comment never counts as the reply to an open question.
+- **Flow I, release readiness.** The user picks a project and a fix version. The app briefs up to 20 work items, four at a time, and rolls them up. The release score is the lowest work item score, and the release verdict is the worst one. An empty release is reported as empty, never as ready.
+- **Flow J, sample release.** One click creates five work items in a chosen project. A rollout, a blocker, a blocker of the blocker, a done linked task and an unowned task, plus one question comment. They carry the label `context-readiness-sample`, and a second click returns the same work items.
+- **Flow K, status at a glance.** The `jira:issueContext` module shows the verdict and score on the collapsed panel through `dynamicProperties`.
+
+### 0.4 Atlassian surface
+
+- Modules. `jira:issueContext`, `jira:issuePanel`, `jira:globalPage`, `rovo:agent`, six `action` modules, `rovo:mcp`.
+- Scopes. `storage:app`, `read:jira-work`, `read:jira-user`, `write:jira-work`, and the graph scopes for issue, issue status, issue comment, user, team, goal, goal update, external pull request and external deployment. The Confluence page, Jira project and Jira version graph scopes were removed because nothing read them.
+- The app installs in Jira only.
+- Graph queries. `jiraWorkItemGoals`, `jiraWorkItemHierarchy` once per kind, `jiraWorkItemComments`, `jiraWorkItemLinkedExternalPullRequests`, `jiraWorkItemLinkedExternalDeployments`, `atlassianGoalUpdates`, `atlassianUserInTeams` and `atlassianUserAssignedJiraWorkItems`. Root fields are sent aliased in one document, and each field is retried alone if the document fails.
+- The site id comes from the invocation context, never from configuration.
+
+### 0.5 Tools
+
+`getShipReadiness`, `getReleaseReadiness`, `listContextGaps`, `explainEvidence`, `createGapTask` and `recordShipDecision`. The first four read, the last two write and are safe to repeat. `getShipReadiness` keeps the `confidence` and `confidenceLabel` fields of version 2 beside the new `readiness` and `verdict`.
+
+### 0.6 Concurrency answers
+
+| Case | Answer | Proof |
+| --- | --- | --- |
+| Double click on any write | The panel runs one write at a time and disables the buttons | UI code, manual check |
+| Create task retried or raced across surfaces | Deterministic Jira label looked up first, and a request marker in storage holds a second caller for 30 seconds | Verified on the dev site from the panel twice |
+| Two people accept the same risk | Last write wins on one gap, and other gaps in the property are kept by read then write. A lost update on a different gap in the same second is possible and accepted, the user sees the gap still open and repeats it | Accepted risk, recorded here |
+| Decision recorded twice | Same decision, person, score and gap count is recorded once | Verified through Rovo and the panel |
+| Stale read between brief and decision | The decision recomputes the brief first, and the panel says when the brief has changed since the last decision | Code |
+| Sample seeded twice | Label search first | Verified on two projects |
+
+### 0.7 What is still not done
+
+- Line coverage is not measured, and mutation testing has not been run.
+- There are no automated end to end, load or accessibility tests. Those checks were done by hand on the dev site, see `test-plan.md` section 0.
+- Pull request and deployment rules are covered by unit tests only, because the dev site has no connected code tool.
+
 ## 1. Summary and framing
 
 A release manager or tech lead looks at a Jira issue or a version and asks one question. What am I missing before this ships?

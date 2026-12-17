@@ -4,6 +4,27 @@ Submitted on December 17, 2026 at https://devpost.com/software/context-readiness
 
 Every field from the official Codegeist 2026 checklist, with status. Update this file as the submission is filled.
 
+## Version 3 on December 17, after a review as a judge
+
+A second pass tested the submission the way a judge would, and found problems that would have cost the entry. All are fixed and live.
+
+| Found | Effect on a judge | Fix |
+| --- | --- | --- |
+| The submitted installation link no longer installed anything. An app submitted for Marketplace listing cannot be installed from a console link, and the listing is not public while in review | Nobody could install the app | A separate judge copy with its own app id and a working link, now on Devpost |
+| The site id was a constant from our dev site | Every Teamwork Graph query missed on any other site | Read from the invocation context |
+| Jira comment bodies were passed to the Rust core as objects | Any work item with a Jira comment and no graph comments failed to produce a brief | Flattened to text in a tested mapping layer |
+| Jira link payloads carry no assignee | "Blocker has no owner" fired for owned blockers | One lookup for open blockers with unknown owners |
+| The graph barely changed the answer | Nothing on screen came from the theme of the contest | Hidden blockers, goal state, owner teams and load, pull requests, deployments, and a graph mark on every evidence item |
+| A work item with no gaps scored 75 | The score contradicted the verdict | 100 minus a fixed penalty per open gap |
+
+New in the product. Accept a gap as a known risk with a reason, record a ship or hold decision on the work item, release readiness for a fix version, a one click sample release, the verdict on the collapsed panel of every work item, and three more agent tools.
+
+Verified by hand on the dev site on December 17. Install from the public link, sample release on a software project and a service project, create task and reuse, accept risk, record decision, and the Rovo agent calling the work item and release tools. `pnpm run check` passes, 28 Rust tests and 14 JavaScript tests.
+
+Both apps run the same commit in production. The Marketplace app is at 3.0.0 and the judge copy at 2.0.0.
+
+Still open. The demo film shows version 2 and is being recorded again. MCP has not been verified again on the judge copy.
+
 ## Status legend
 
 done, in progress, todo.
@@ -14,11 +35,11 @@ done, in progress, todo.
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
 | Demo video under 5 minutes, public on YouTube, shows the app working | done | Public at https://youtu.be/8RdTk81WyHY, 2 min 9 s, 4K. A real demo of PLAT-33512 going from 0 to 60, see `docs/demo.md` |
-| Installation link works for judges | done | Production 2.5.0 with the Context Readiness name, panel polish and logo icon, distribution set to Sharing with anyone, Jira install target. Link in the field below |
-| App ID from the Developer Console | done | `61c3dd5a-b12b-4190-acfe-33417410d752` |
+| Installation link works for judges | done | Judge copy, production 2.0.0 of app `b589c992`, Sharing with anyone, Jira only. Installed from the link on the dev site on December 17 and the brief loaded. Link in the field below |
+| App ID from the Developer Console | done | `b589c992-70f1-4b2c-889e-9d072a8dfa14`, the judge copy. The Marketplace app is `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | done | Project story and technology answer on Devpost |
 | Category selected with short explanation | done | Apps for Software Teams |
-| Bonus prizes selected, with write up | done | Devpost allows one bonus prize per entry. Entered Best app with Atlassian MCP |
+| Bonus prizes selected, with write up | done | Devpost allows one bonus prize per entry. Entered Best apps with Teamwork Graph integration, changed from MCP on December 17 once the graph drove the brief |
 | Built on an existing app, explain changes | n/a | New app |
 | Teammates accepted invitations | n/a | Submitted as an individual |
 | Required fields including start date, AI tools question, survey, eligibility | done | Individual, Kenya, start date December 16, 2026, new project, AI tools disclosed, eligibility confirmed by the entrant |
@@ -42,7 +63,7 @@ Context Readiness tells a release manager whether a Jira issue is ready to ship.
 
 It runs on Atlassian Forge. The readiness rules and scoring are written in Rust, compiled to WebAssembly and run inside the Forge function, with no external hosting and no Forge LLM calls. The same brief is available three ways, in the Jira issue panel, through a Rovo agent that can be mentioned in Rovo Chat, and as Atlassian MCP tools that external agents can call. Gaps become linked Jira tasks idempotently.
 
-Category, Apps for Software Teams. Bonus prizes, Best Agents, Best app with Atlassian MCP, Best apps with Teamwork Graph integration, Best Marketplace published app.
+Category, Apps for Software Teams. Bonus prize, Best apps with Teamwork Graph integration.
 
 ## How it meets the main technology requirement
 
@@ -51,16 +72,11 @@ The app is a Forge app. It is deployed on Forge, uses Forge modules `jira:issueP
 
 ## Production installation link
 
-Paste this into the Devpost installation link field. It points at the latest production deployment.
+This is the link in the Devpost installation field. It installs the judge copy of the app, app id `b589c992-70f1-4b2c-889e-9d072a8dfa14`, see `docs/decisions/0004-judge-copy.md`.
 
 ```text
-https://developer.atlassian.com/console/install/61c3dd5a-b12b-4190-acfe-33417410d752?signature=AYABeIidXmxn5lu%2FCAR%2FhMD%2Bt3cAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB4YScHWunevFvjD4SqKlfwQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDBtV9472RSuYuXFg6gIBEIA7XcPQruhFl7%2BRCGzCYKsqBRxrjxghQM8EROaLpNinyqY8rgNICKvqhycgrUO2CYGOQoSlnV5xuUaczzwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFBQUej7v3bAgpWhqpVzM53AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMnDSP6G6gwB8oYiFNAgEQgDvybb2cLOvvzYa3o0LHrpFf%2FXclkeKjemEkXGKFnJa5KKr7jVyShbOnbGaniF58%2BX%2BlpUHi2%2B2pvIy47QAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAV1j8%2BwKQ6BWy4lSy5rUDcwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzjSKP%2BgwiyL7xYCkgCARCAO7e2kGecYBTi1V%2FgCxf0I%2B%2Br5X%2BWnYscovUWIJjjr%2FU5NgDlieKNWmcmstq4nJXp0psYBZf8vadaBH0wAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMparE2zL4vAOtP6HT2OfEb%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLjKfZa3DAvN9bpsuu%2FQ%2F29cPwZUzHy9X%2FPeOuO%2BP%2FRfGZ69ZGcyN0MmXGQsYgXIsEHE0lyADRViJAaNuNiSnhJVxk%3D&product=jira
-
-## Publishing actions still to do
-
-- Submit the Marketplace listing and paste the listing or review ticket link into the Marketplace bonus prize URL field.
-- Paste the YouTube link https://youtu.be/8RdTk81WyHY into the Devpost video field.
-
+https://developer.atlassian.com/console/install/b589c992-70f1-4b2c-889e-9d072a8dfa14?signature=AYABeA61ylYsU84WVy%2Bs2a8GAk4AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBWocLNyzi%2BgBZeJN8%2BxwEXQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLAWhbRVZBw1LOYjtgIBEIA7QIVVJuBkDPMDz98eK6JeLinTY6Wz2YEJeX37NMorWTW20BsMxL93oKyVQMMuQ0FRZQOg9ZMjHvUQljwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgE4vakXFBvZgSteEInDwE0lAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMEz9RrSO%2Ba2NmGw97AgEQgDutjtCudJatibMk8%2FBVMg5CnIELkdxOOHzp2jXjksos5ZTTT2sFILZK4cJ6Bx6jCKttHfIWz1fcaO38igAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAUot0%2F0W7vxSqBOZIqu2rIEAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwa%2B8herXm1tsxIv20CARCAO%2FKqwKNEEdQlFN6fnjkWbnM8C1WwSZB8tzxzDPQqHNpetUfDSYCuBbtLIf6UfGQ9fEkznpyjmW7w8no5AgAAAAAMAAAQAAAAAAAAAAAAAAAAAPi65tVTcHN5Qn4t0kyNIk3%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJlEKk7r4nPjh9iZR%2F9Lo4deUrQw0ImGWCHQTWxh8M35bGH45nYZ3QO8qt6je3igPiAF9HLoY3c5R5WQ%2BXPNwtPbGU%3D&product=jira
+```
 
 ## Demo film
 
