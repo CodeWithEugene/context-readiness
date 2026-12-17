@@ -1,39 +1,46 @@
 # Server
 
-This folder holds all backend and server side code for the Codegeist 2026 project.
+The Forge app, the Rust core and the tests.
 
-Everything that must run off the client, hold credentials or talk to Atlassian services lives here, including the app logic, API endpoints, and the Forge app code when part of the backend is deployed on Atlassian's platform.
+## Layout
 
-## What belongs here
+| Path | What lives there |
+| --- | --- |
+| `manifest.yml` | Forge modules, actions and scopes |
+| `crates/domain/` | Pure Rust. Types, the fourteen readiness rules, the score, the release rollup and their tests. No IO, no clock, no async |
+| `crates/wasm/` | The WebAssembly boundary around the domain crate |
+| `src/entry/` | Forge entry points. `issue-panel.js` and `global-page.js` are UI resolvers, `actions.js` holds the Rovo actions and MCP tools |
+| `src/services/` | `teamworkGraph.js` and `jira.js` talk to Atlassian. `snapshot.js` is the pure mapping layer. `readiness.js` orchestrates a brief. `sample.js` seeds the sample release. `wasmBundle.js` is generated |
+| `src/ui/` | UI Kit code for the work item panel and the release page |
+| `test/` | JavaScript tests, run with plain node |
+| `scripts/` | `build-wasm.mjs` rebuilds the WebAssembly bundle. `deploy-judge-copy.sh` deploys the same code to the judge copy of the app |
 
-- API endpoints and request handlers.
-- Business logic and integration code for Jira, Confluence, Jira Service Management, Bitbucket, the Teamwork Graph and Rovo.
-- The Forge app, including `manifest.yml`, the resolver functions and the modules we register.
-- Secrets and configuration, read from environment variables and never committed.
-- Database or persistence code, if the project needs storage.
-- Server tests.
+## How a brief is built
 
-## Rust on the server
+1. An entry point resolves the site id from the invocation context. Nothing in the code names a site or an app.
+2. `readiness.js` asks Jira REST for the work item, its comments, remote links and stored record, and asks the Teamwork Graph for goals, hierarchy, comments, pull requests, deployments and the owner's context, all in parallel.
+3. It walks one hop past each open blocker to find hidden blockers, and fills in blocker owners that Jira leaves out of link payloads.
+4. `snapshot.js` merges both sources into one snapshot and marks what the graph supplied.
+5. The Rust core turns the snapshot into a brief. Gaps, score, verdict, evidence and context signals.
 
-Rust is the primary language for the backend. The workspace lives in `server/crates/`, with `domain` kept pure so it is fast to test and easy to fuzz. Forge functions run on Node, so the Rust core is exposed over HTTP and called from the thin Forge glue, with the app system token and signature verification on every request. Every crate runs `cargo fmt`, `cargo clippy -- -D warnings`, `cargo nextest`, `cargo deny` and the coverage floor before it merges.
+Jira REST is the floor that always works. The graph adds what Jira cannot show, and the brief says plainly when it had nothing.
 
-## Forge notes
+## Commands
 
-Forge is the platform the app must run on, so this is where the Forge side lives.
+```bash
+pnpm install
+pnpm run check        # format, clippy, Rust tests, JavaScript tests, forge lint
+pnpm run build:wasm   # after any change under crates/
+forge deploy -e development
+JUDGE_APP_ID=b589c992-70f1-4b2c-889e-9d072a8dfa14 scripts/deploy-judge-copy.sh production
+```
 
-- Install the CLI with `pnpm add -g @forge/cli` and check it with `forge --version`. Node.js 20 or later is required.
-- Log in with `forge login`, using an Atlassian API token from https://id.atlassian.com/manage/api-tokens
-- Provision the free development site with `forge site provision`. Only one site can be active at a time, and it lasts 90 days.
-- Install a local app on that site with `forge install --demo-site` and keep it live with `forge tunnel`.
-- Rovo, MCP and Teamwork Graph bonus prizes are declared as modules in `manifest.yml`, so keep that file tidy and document which bonus prizes each module targets.
+Run `pnpm run build:wasm` before deploying whenever the Rust changes, because the Forge function loads the committed bundle.
 
-## What does not belong here
+## Two apps, one codebase
 
-- UI code, which goes in `client/`.
-- Build output, dependencies and `.env` files with real secrets.
+`manifest.yml` carries the id of the Marketplace app. Judges install a separate copy, because an app submitted for listing cannot be installed from a console link. The reasoning is in [docs/decisions/0004-judge-copy.md](../docs/decisions/0004-judge-copy.md).
 
-## Getting started
+## Secrets
 
-This folder is empty apart from this README. Once the stack is chosen, record it here with the exact install and run commands, the environment variables needed, and how to run the tests against a provisioned Forge site.
-
-See the [root README](../README.md) for the challenge brief and submission requirements.
+There are none in the app. `server/.env` holds a local Atlassian API token for the Forge CLI only, and is ignored by git.

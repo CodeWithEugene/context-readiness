@@ -9,10 +9,14 @@
     "react": "^18.2.0"
   },
   "name": "context-readiness",
-  "version": "0.1.0",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
-    "lint": "echo no lint yet",
-    "test": "echo no tests yet"
-  }
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "lint": "forge lint",
+    "test": "node --test test/",
+    "test:rust": "cargo test --workspace",
+    "check": "cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && node --test test/ && forge lint"
+  },
+  "packageManager": "pnpm@12.18.0"
 }

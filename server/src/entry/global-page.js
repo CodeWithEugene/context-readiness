@@ -1,46 +1,58 @@
 import Resolver from '@forge/resolver';
-import api, { route } from '@forge/api';
-import { readinessFor } from './shared.js';
-import { queryGraph, graphError } from '../services/teamworkGraph.js';
-
-const userAri = (accountId) => (accountId ? `ari:cloud:identity::user/${accountId}` : null);
+import * as jira from '../services/jira.js';
+import { getReleaseReadiness, readiness } from '../services/readiness.js';
+import { seedSample } from '../services/sample.js';
+import { invocation, appId, cleanKey, log, ISSUE_KEY, PROJECT_KEY } from './shared.js';
 
 const resolver = new Resolver();
-
-resolver.define('getVersionReadiness', async (req) => {
-  console.log('VERSION_READINESS_REQ ' + JSON.stringify(req.payload || {}).slice(0, 200));
-  const keys = (req.payload?.issueKeys || []).filter((k) => /^[A-Z][A-Z0-9_]*-\d+$/.test(k)).slice(0, 10);
-  const briefs = [];
-  for (const key of keys) {
-    briefs.push(await readinessFor(req, key));
-  }
-  const total = briefs.filter((b) => !b.error).length;
-  const ready = briefs.filter((b) => !b.error && b.gaps.length === 0).length;
-  const avg = total ? Math.round(briefs.filter((b) => !b.error).reduce((a, b) => a + b.confidence, 0) / total) : 0;
-  return { briefs, summary: { total, ready, averageConfidence: avg } };
-});
-
-resolver.define('getCapabilityStatus', async () => {
-  const status = { graph: false, jira: false, confluence: false, agent: true, mcp: true };
+const define = (name, fn) => resolver.define(name, async (req) => {
+  const started = Date.now();
   try {
-    const self = await api.asUser().requestJira(route`/rest/api/3/myself`);
-    status.jira = self.ok;
-    if (self.ok) {
-      const me = await self.json();
-      const graph = await queryGraph(
-        'query contextreadiness_capability($userId: ID!) { atlassianUserInTeams(userId: $userId, first: 1) { edges { node { ... on AtlassianTeam { id } } } } }',
-        { userId: userAri(me.accountId) }
-      );
-      const ok = graph.status === 200 && !graphError(graph.json);
-      status.graph = ok;
-      status.confluence = ok;
-    }
+    const result = await fn(req.payload || {}, invocation(req.context));
+    log('GLOBAL', { call: name, error: result?.error || null, ms: Date.now() - started });
+    return result;
   } catch (e) {
-    status.jira = false;
+    log('GLOBAL_ERROR', { call: name, detail: String(e).slice(0, 200) });
+    return { error: 'ACTION_FAILED', detail: String(e).slice(0, 200) };
   }
-  return status;
 });
 
-resolver.define('getText', () => 'Context Readiness');
+define('getProjects', async () => ({ projects: await jira.listProjects(), mcpEndpoint: appId() ? `https://mcp.atlassian.com/forge/${appId()}` : null }));
+
+define('getVersions', async ({ projectKey }) => {
+  if (!PROJECT_KEY.test(cleanKey(projectKey))) return { error: 'INVALID_INPUT' };
+  return { versions: (await jira.listVersions(cleanKey(projectKey))).filter((v) => !v.released) };
+});
+
+define('getReleaseReadiness', async ({ projectKey, versionName, issueKeys }, site) => {
+  if (!PROJECT_KEY.test(cleanKey(projectKey))) return { error: 'INVALID_INPUT' };
+  // The sample release has no fix version, so it is checked by its work item keys.
+  const keys = Array.isArray(issueKeys) ? issueKeys.map(cleanKey).filter((k) => ISSUE_KEY.test(k)).slice(0, 20) : null;
+  return getReleaseReadiness({ projectKey: cleanKey(projectKey), versionName: versionName ? String(versionName).slice(0, 255) : null, issueKeys: keys, ...site });
+});
+
+define('seedSample', async ({ projectKey }) => {
+  if (!PROJECT_KEY.test(cleanKey(projectKey))) return { error: 'INVALID_INPUT' };
+  return seedSample({ projectKey: cleanKey(projectKey) });
+});
+
+/** What each context source returned for one work item, so an admin can see the graph is really wired. */
+define('checkSources', async ({ issueKey }, site) => {
+  const key = cleanKey(issueKey);
+  if (!ISSUE_KEY.test(key)) return { error: 'INVALID_INPUT' };
+  const brief = await readiness({ issueKey: key, ...site });
+  if (brief.error) return brief;
+  return {
+    issueKey: key,
+    siteResolved: !!site.cloudId,
+    score: brief.score,
+    verdict: brief.verdict,
+    signals: brief.signals,
+    graphObjects: brief.source.graphObjects,
+    objectsFound: brief.source.objectsFound,
+    notes: brief.graphErrors,
+    durationMs: brief.durationMs,
+  };
+});
 
 export const handler = resolver.getDefinitions();

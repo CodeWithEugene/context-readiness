@@ -1,116 +1,154 @@
+//! The data shapes that cross the WebAssembly boundary.
+//! The Forge glue builds a `ContextSnapshot`, the rules turn it into a `ReadinessBrief`.
+
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
-#[serde(rename_all = "camelCase")]
-pub struct SourceInfo {
-    #[serde(default)]
-    pub graph_used: bool,
-    #[serde(default)]
-    pub graph_scopes_missing: Vec<String>,
-    #[serde(default)]
-    pub fallback_used: bool,
-    #[serde(default)]
-    pub objects_found: usize,
+/// How much a gap matters. The order is the display order, worst first.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "lowercase")]
+pub enum Severity {
+    Critical,
+    High,
+    Medium,
+    Low,
+}
+
+/// The verdict a release manager reads first.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Verdict {
+    Ready,
+    Almost,
+    NotReady,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", default)]
+pub struct SourceInfo {
+    pub graph_used: bool,
+    pub graph_scopes_missing: Vec<String>,
+    pub fallback_used: bool,
+    pub objects_found: usize,
+    /// How many of the objects came from the Teamwork Graph rather than Jira REST.
+    pub graph_objects: usize,
+    /// True when the comments came from the graph rather than Jira REST.
+    pub comments_from_graph: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
 pub struct IssueLink {
     pub key: String,
-    #[serde(default)]
     pub summary: String,
     /// one of blocks, blocked_by, parent, child, linked
-    #[serde(default)]
     pub kind: String,
-    #[serde(default)]
     pub status_name: String,
-    #[serde(default)]
     pub status_category: String,
-    #[serde(default)]
     pub assignee: Option<String>,
+    /// For a blocker found by walking the graph, the direct blocker it sits behind.
+    pub via: Option<String>,
+    /// graph or jira
+    pub source: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", default)]
 pub struct Comment {
     pub id: String,
-    #[serde(default)]
     pub author: String,
-    #[serde(default)]
     pub body: String,
-    #[serde(default)]
     pub created_at: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", default)]
 pub struct GoalEvidence {
     pub id: String,
-    #[serde(default)]
     pub name: String,
-    #[serde(default)]
     pub url: String,
-    #[serde(default)]
     pub owner: Option<String>,
+    /// Latest goal update state from the graph, for example ON_TRACK or OFF_TRACK.
+    pub state: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", default)]
 pub struct TeamEvidence {
     pub id: String,
-    #[serde(default)]
     pub display_name: String,
 }
 
+/// A pull request linked to the work.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", default)]
 pub struct ReviewEvidence {
     pub id: String,
-    #[serde(default)]
     pub title: String,
-    #[serde(default)]
     pub url: String,
-    #[serde(default)]
+    /// open, draft, merged or declined
     pub state: String,
-    #[serde(default)]
+    /// approved, needs_work, unapproved or none
+    pub approval: String,
     pub days_since_update: u32,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", default)]
+pub struct DeploymentEvidence {
+    pub id: String,
+    pub name: String,
+    pub url: String,
+    /// successful, failed, rolled_back, in_progress, pending, cancelled or unknown
+    pub state: String,
+    pub environment: String,
+}
+
+/// A page or document linked to the work, the place a decision is written down.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DocumentEvidence {
+    pub id: String,
+    pub title: String,
+    pub url: String,
+}
+
+/// A gap somebody consciously accepted, with a reason, instead of closing it.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Waiver {
+    pub gap_id: String,
+    pub by: String,
+    pub at: String,
+    pub reason: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
 pub struct ContextSnapshot {
     pub issue_key: String,
-    #[serde(default)]
     pub issue_id: String,
-    #[serde(default)]
     pub summary: String,
-    #[serde(default)]
     pub issue_type: String,
-    #[serde(default)]
     pub status_name: String,
-    #[serde(default)]
     pub status_category: String,
-    #[serde(default)]
     pub assignee: Option<String>,
-    #[serde(default)]
     pub reporter: Option<String>,
-    #[serde(default)]
     pub labels: Vec<String>,
-    #[serde(default)]
     pub links: Vec<IssueLink>,
-    #[serde(default)]
     pub comments: Vec<Comment>,
-    #[serde(default)]
     pub goals: Vec<GoalEvidence>,
-    #[serde(default)]
     pub teams: Vec<TeamEvidence>,
-    #[serde(default)]
     pub reviews: Vec<ReviewEvidence>,
-    #[serde(default)]
+    /// Newest first.
+    pub deployments: Vec<DeploymentEvidence>,
+    pub documents: Vec<DocumentEvidence>,
+    /// Open work items assigned to the owner, across the site.
+    pub owner_open_work: Option<u32>,
+    /// Days past the due date, when the work is not done.
+    pub days_overdue: Option<u32>,
+    pub waivers: Vec<Waiver>,
     pub source: SourceInfo,
-    #[serde(default)]
     pub computed_at: String,
-    #[serde(default)]
     pub request_id: String,
 }
 
@@ -124,19 +162,35 @@ pub struct Evidence {
     pub source_type: String,
     pub source_id: String,
     pub url: String,
-    pub weight: i32,
+    /// True when the Teamwork Graph supplied this item.
+    pub from_graph: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Gap {
+    /// Stable identity, the code plus its subject, used for waivers.
+    pub id: String,
     pub code: String,
-    pub severity: String,
+    pub severity: Severity,
     pub title: String,
     pub detail: String,
     pub suggested_action: String,
-    pub resolved: bool,
+    /// Points this gap takes off the score. Zero once waived.
+    pub penalty: u8,
+    pub waiver: Option<Waiver>,
     pub evidence_ids: Vec<String>,
+}
+
+/// One of the context signals the brief looks for.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Signal {
+    pub key: String,
+    pub label: String,
+    pub found: bool,
+    pub detail: String,
+    pub from_graph: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -144,12 +198,38 @@ pub struct Gap {
 pub struct ReadinessBrief {
     pub schema_version: u32,
     pub issue_key: String,
+    pub summary: String,
     pub computed_at: String,
     pub freshness: String,
-    pub confidence: u8,
-    pub confidence_label: String,
-    pub evidence: Vec<Evidence>,
+    /// 0 to 100, one hundred minus the penalty of every open gap.
+    pub score: u8,
+    pub verdict: Verdict,
+    /// One sentence a person can repeat.
+    pub headline: String,
+    pub open_gaps: usize,
+    pub waived_gaps: usize,
     pub gaps: Vec<Gap>,
+    pub evidence: Vec<Evidence>,
+    pub signals: Vec<Signal>,
+    pub signals_found: usize,
     pub source: SourceInfo,
     pub request_id: String,
+}
+
+/// The rollup a release manager reads for a whole fix version.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ReleaseSummary {
+    pub total: usize,
+    pub ready: usize,
+    pub almost: usize,
+    pub not_ready: usize,
+    /// The lowest score in the release, a release is as ready as its weakest item.
+    pub score: u8,
+    pub verdict: Verdict,
+    pub headline: String,
+    pub open_gaps: usize,
+    pub waived_gaps: usize,
+    /// Issue keys, worst first.
+    pub order: Vec<String>,
 }

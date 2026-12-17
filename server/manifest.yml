@@ -6,35 +6,43 @@ modules:
       description: Tells you whether a Jira issue is ready to ship, using goals, decisions, dependencies and people from the Teamwork Graph.
       prompt: |
         You are Context Readiness, a release readiness assistant for Jira.
-        When a user names an issue key, call getShipReadiness to fetch the brief.
-        Explain the top gaps in plain language, name the most severe gap first,
-        and offer to create follow up tasks with createGapTask.
-        Never invent evidence, quote only what the actions return.
-        Keep answers under 120 words and always end with the confidence score and label.
+        When a user names a work item key, call getShipReadiness to fetch its brief.
+        When a user asks about a release, a fix version or a whole project, call getReleaseReadiness.
+        Lead with the verdict and the readiness score, then name the worst open gap first.
+        Say which evidence came from the Teamwork Graph when explainEvidence reports it.
+        Offer to create follow up tasks with createGapTask, one per gap, and only after the user agrees.
+        Only call recordShipDecision when the user clearly says to record a ship or a hold decision.
+        Never invent gaps or evidence, quote only what the actions return.
+        Keep answers under 120 words.
       conversationStarters:
-        - Is TD-12 ready to ship?
-        - What is blocking PLAT-33509?
-        - Where is the evidence for this issue?
+        - Is PLAT-12 ready to ship?
+        - Is the next release ready?
+        - What is blocking this work item?
       actions:
         - getShipReadiness
+        - getReleaseReadiness
         - listContextGaps
-        - createGapTask
         - explainEvidence
+        - createGapTask
+        - recordShipDecision
       followUpPrompt: |
-        Ask about another issue key, or say create the tasks for the top gaps.
+        Ask about another work item or release, say create the tasks for the open gaps, or say record the decision.
   rovo:mcp:
     - key: context-compass-mcp
       name: Context Readiness
       tools:
         - getShipReadiness
+        - getReleaseReadiness
         - listContextGaps
+        - explainEvidence
         - createGapTask
+        - recordShipDecision
   action:
     - key: getShipReadiness
       name: Get ship readiness
       function: actionGetShipReadiness
       actionVerb: GET
-      description: Returns the ship readiness brief for a Jira issue, with confidence, gaps and evidence counts.
+      description: Returns the ship readiness brief for a Jira work item, a score out of 100, a verdict, the open gaps, the accepted risks and how much evidence came from the Teamwork Graph.
       inputs:
         issueKey:
           title: Issue key
@@ -68,8 +76,8 @@ modules:
           type: string
           required: true
           description: |
-            One of NO_OWNER, BLOCKED_BY_OPEN, GOAL_UNLINKED, DECISION_MISSING,
-            REVIEW_STALE, DEPENDENCY_UNOWNED, COMMENT_UNRESOLVED
+            The code of a gap returned by getShipReadiness or listContextGaps,
+            for example BLOCKED_BY_OPEN, HIDDEN_BLOCKER, NO_OWNER or GOAL_UNLINKED
     - key: explainEvidence
       name: Explain evidence
       function: actionExplainEvidence
@@ -81,6 +89,59 @@ modules:
           type: string
           required: true
           description: The Jira issue key, for example TD-12
+    - key: getReleaseReadiness
+      name: Get release readiness
+      function: actionGetRelease
+      actionVerb: GET
+      description: Returns the readiness of a whole release, every work item in a fix version of a project, worst first, with one verdict for the release.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example PLAT
+        versionName:
+          title: Fix version
+          type: string
+          required: false
+          description: The name of the fix version. Leave empty to check every unreleased version in the project.
+    - key: recordShipDecision
+      name: Record ship decision
+      function: actionRecordDecision
+      actionVerb: CREATE
+      description: Records a ship or hold decision on a Jira work item as a comment with the score, open gaps and accepted risks. Safe to repeat, the same decision at the same score is recorded once.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example TD-12
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: Either ship or hold
+        note:
+          title: Note
+          type: string
+          required: false
+          description: An optional note to keep with the decision
+  jira:issueContext:
+    - key: context-readiness-context
+      resource: main-ui-kit/entry-2
+      resolver:
+        function: resolver-panel
+      render: native
+      title: Context Readiness
+      label: Context Readiness
+      icon: resource:icons;logo.svg
+      status:
+        type: lozenge
+        value:
+          label: Open to check
+          type: default
+      dynamicProperties:
+        function: panel-status
   jira:globalPage:
     - key: context-compass-global
       resource: main-ui-kit/entry
@@ -105,6 +166,12 @@ modules:
       handler: entry/actions.createGapTaskAction
     - key: actionExplainEvidence
       handler: entry/actions.explainEvidence
+    - key: actionGetRelease
+      handler: entry/actions.getReleaseReadinessAction
+    - key: actionRecordDecision
+      handler: entry/actions.recordShipDecisionAction
+    - key: panel-status
+      handler: entry/issue-panel.status
     - key: resolver-global
       handler: entry/global-page.handler
     - key: resolver-panel
@@ -138,11 +205,11 @@ permissions:
     - 'read:jira-user'
     - 'write:jira-work'
     - 'read:graph:issue:jira'
-    - 'read:graph:project:jira'
+    - 'read:graph:issue-status:jira'
+    - 'read:graph:issue-comment:jira'
     - 'read:graph:user:atlassian'
     - 'read:graph:team:atlassian'
     - 'read:graph:goal:atlassian'
-    - 'read:graph:page:confluence'
-    - 'read:graph:issue-comment:jira'
-    - 'read:graph:issue-status:jira'
-    - 'read:graph:version:jira'
+    - 'read:graph:goal-update:atlassian'
+    - 'read:graph:pull-request:external'
+    - 'read:graph:deployment:external'

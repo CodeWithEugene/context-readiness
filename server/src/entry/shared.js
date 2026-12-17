@@ -1,31 +1,30 @@
 import { randomUUID } from 'node:crypto';
-import { getReadinessBrief, getCachedBrief, createGapTaskOnce } from '../services/readiness.js';
-import { createLinkedTask } from '../services/jira.js';
+import { getAppContext } from '@forge/api';
+import { resolveCloudId } from '../services/snapshot.js';
 
-export const CLOUD_ID = process.env.CLOUD_ID || 'e599020b-42ff-49d7-943b-cf58d4a16cdc';
+export const ISSUE_KEY = /^[A-Z][A-Z0-9_]{1,19}-\d{1,9}$/;
+export const PROJECT_KEY = /^[A-Z][A-Z0-9_]{1,19}$/;
+export const GAP_CODE = /^[A-Z_]{3,40}$/;
+export const GAP_ID = /^[A-Z_]{3,40}(:[A-Za-z0-9:\/._-]{1,200})?$/;
 
-export async function readinessFor(req, issueKeyOverride) {
-  const ctx = req.context || {};
-  const issue = ctx.extension?.issue;
-  const accountId = ctx.accountId || ctx.extension?.account?.accountId;
-  const issueKey = issueKeyOverride || issue?.key;
-  if (!issueKey) return { error: 'ISSUE_NOT_FOUND', requestId: randomUUID() };
-  const requestId = randomUUID();
-  const cached = await getCachedBrief(issueKey);
-  const fresh = await getReadinessBrief({ issueKey, cloudId: CLOUD_ID, accountId, requestId });
-  if (fresh.error && cached) return { ...cached, fromCache: true, requestId };
-  return fresh;
+/**
+ * The site this invocation runs on. A UI resolver carries it on the request context,
+ * a Rovo or MCP action carries it in the payload, and the app context knows it as a last resort.
+ */
+export function invocation(...contexts) {
+  let appContext = null;
+  try { appContext = getAppContext(); } catch { appContext = null; }
+  return { cloudId: resolveCloudId(...contexts, appContext), requestId: randomUUID() };
 }
 
-export async function createTaskForGap({ issueKey, gapCode, summary, description }) {
-  const projectKey = issueKey.split('-')[0];
-  return createGapTaskOnce({
-    installationId: CLOUD_ID,
-    issueKey,
-    projectKey,
-    gapCode,
-    summary,
-    description,
-    createLinkedTask,
-  });
+/** This app's id, which is also the last part of its Atlassian MCP endpoint. */
+export function appId() {
+  try { return getAppContext().appAri.appId; } catch { return null; }
+}
+
+export const cleanKey = (value) => String(value || '').trim().toUpperCase();
+
+/** One line per invocation, with counts and timings only. Never a summary, a comment or a name. */
+export function log(event, fields) {
+  console.log(`${event} ${JSON.stringify(fields)}`);
 }

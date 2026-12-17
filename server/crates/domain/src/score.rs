@@ -1,46 +1,32 @@
-use crate::types::Gap;
+//! The score. One hundred, minus a fixed penalty for every open gap. Nothing else.
 
-pub const CRITICAL_PENALTY: i32 = 30;
-pub const HIGH_PENALTY: i32 = 20;
-pub const MEDIUM_PENALTY: i32 = 10;
-pub const LOW_PENALTY: i32 = 5;
-pub const BASE_CONFIDENCE: i32 = 50;
+use crate::types::{Gap, Severity, Verdict};
 
-pub fn penalty(severity: &str) -> i32 {
+/// Points a gap of each severity takes off the score.
+pub fn penalty(severity: Severity) -> u8 {
     match severity {
-        "critical" => CRITICAL_PENALTY,
-        "high" => HIGH_PENALTY,
-        "medium" => MEDIUM_PENALTY,
-        _ => LOW_PENALTY,
+        Severity::Critical => 30,
+        Severity::High => 20,
+        Severity::Medium => 10,
+        Severity::Low => 5,
     }
 }
 
-pub fn confidence_from(evidence_weights: &[i32], gaps: &[Gap]) -> u8 {
-    let mut c = BASE_CONFIDENCE;
-    for w in evidence_weights {
-        c += *w;
-    }
-    for g in gaps {
-        c -= penalty(&g.severity);
-    }
-    c.clamp(0, 100) as u8
+/// One hundred minus the penalties of the gaps that are still open.
+pub fn score(gaps: &[Gap]) -> u8 {
+    let lost: u32 = gaps.iter().map(|g| u32::from(g.penalty)).sum();
+    100u32.saturating_sub(lost) as u8
 }
 
-pub fn label(confidence: u8) -> &'static str {
-    if confidence < 40 {
-        "low"
-    } else if confidence < 75 {
-        "medium"
+/// Ready needs a score of 80 or more with no open critical or high gap.
+/// An open critical gap is never better than not ready.
+pub fn verdict(score: u8, gaps: &[Gap]) -> Verdict {
+    let open = |s: Severity| gaps.iter().any(|g| g.waiver.is_none() && g.severity == s);
+    if open(Severity::Critical) || score < 50 {
+        Verdict::NotReady
+    } else if open(Severity::High) || score < 80 {
+        Verdict::Almost
     } else {
-        "high"
-    }
-}
-
-pub fn severity_rank(severity: &str) -> u8 {
-    match severity {
-        "critical" => 0,
-        "high" => 1,
-        "medium" => 2,
-        _ => 3,
+        Verdict::Ready
     }
 }

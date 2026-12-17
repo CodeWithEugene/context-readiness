@@ -1,100 +1,135 @@
 import api from '@forge/api';
 
-export const ISSUE_GOALS_QUERY = `
-query contextreadiness_issueGoals($id: ID!) {
-  jiraWorkItemGoals(id: $id, first: 25) {
-    edges { node { ... on AtlassianGoal { id key name url owner { ... on AtlassianUser { accountId name } } } } }
-  }
-}
-`;
+// Operation names must look like company_operation, the gateway rejects anything else.
+const WORK_ITEM = `... on JiraWorkItem { id key summary webUrl dueAt status { name statusCategory { name } } assignee { ... on AtlassianUser { accountId name } } }`;
+const hierarchy = (alias, kind) => `${alias}: jiraWorkItemHierarchy(id: $id, first: 25, kinds: [${kind}]) { edges { node { ${WORK_ITEM} } } }`;
 
-export const ISSUE_HIERARCHY_QUERY = `
-query contextreadiness_issueHierarchy($id: ID!) {
-  jiraWorkItemHierarchy(id: $id, first: 25) {
-    edges { node { ... on JiraWorkItem { id key summary webUrl status { name statusCategory { name } } assignee { ... on AtlassianUser { accountId name } } issueType { name } } } }
-  }
-}
-`;
+/** Every root field of the issue context query, keyed by its alias, so they can also run one by one. */
+export const ISSUE_FIELDS = {
+  goals: `goals: jiraWorkItemGoals(id: $id, first: 10) { edges { node { ... on AtlassianGoal { id key name url owner { ... on AtlassianUser { accountId name } } } } } }`,
+  blockedBy: hierarchy('blockedBy', 'BLOCKED_BY'),
+  blocks: hierarchy('blocks', 'BLOCKS'),
+  children: hierarchy('children', 'CHILD'),
+  parent: hierarchy('parent', 'PARENT'),
+  linked: hierarchy('linked', 'LINKED'),
+  comments: `comments: jiraWorkItemComments(id: $id, since: "P180D", first: 25) { edges { node { ... on JiraWorkItemComment { id content createdAt deleted author { ... on AtlassianUser { accountId name } } } } } }`,
+  pullRequests: `pullRequests: jiraWorkItemLinkedExternalPullRequests(id: $id, first: 10) { edges { node { ... on ExternalPullRequest { id title displayName url status lastUpdatedAt reviewers { approvalStatus } } } } }`,
+  deployments: `deployments: jiraWorkItemLinkedExternalDeployments(id: $id, first: 10) { edges { node { ... on ExternalDeployment { id displayName url state lastUpdatedAt environment { displayName } } } } }`,
+};
 
-export const ISSUE_COMMENTS_QUERY = `
-query contextreadiness_issueComments($id: ID!) {
-  jiraWorkItemComments(id: $id, since: "P180D", first: 25) {
-    edges { node { ... on JiraWorkItemComment { id content webUrl createdAt author { ... on AtlassianUser { accountId name } } } } }
-  }
-}
-`;
-
-export const USER_TEAMS_QUERY = `
-query contextreadiness_userTeams($userId: ID!) {
-  atlassianUserInTeams(userId: $userId, first: 25) {
-    edges { node { ... on AtlassianTeam { id displayName } } }
-  }
-}
-`;
-
-const KIND_MAP = { BLOCKS: 'blocks', BLOCKED_BY: 'blocked_by', PARENT: 'parent', CHILD: 'child', LINKED: 'linked' };
+const document = (name, vars, fields) => `query contextreadiness_${name}(${vars}) {\n  ${fields.join('\n  ')}\n}`;
 
 export async function queryGraph(query, variables) {
   const res = await api.asUser().requestTeamworkGraph(query, variables);
   let json = null;
-  try { json = await res.json(); } catch { json = { parseError: true }; }
+  try { json = await res.json(); } catch { json = { errors: [{ message: 'unreadable graph response' }] }; }
   return { status: res.status, json };
 }
 
+/** The API answers 200 even for a failed query, so the errors array is the real status. */
 export function graphError(json) {
   return Array.isArray(json?.errors) && json.errors.length > 0 ? json.errors.map((e) => e.message).join(' | ') : null;
 }
 
+const nodes = (data, alias) => (data?.[alias]?.edges || []).map((e) => e?.node).filter(Boolean);
+
 /**
- * Pull Teamwork Graph context for one issue. Returns an object with the
- * domain-shaped pieces plus a source status describing what worked.
+ * Run a set of aliased root fields in one request. A field the gateway rejects
+ * must not cost the others their data, so on a failed document each field is retried alone.
  */
-export async function fetchIssueContext({ issueKey, issueAri, userAri }) {
-  const scopesMissing = [];
+async function runFields(name, vars, fields, variables) {
+  const aliases = Object.keys(fields);
   const errors = [];
-  const goals = [];
-  const links = [];
-  const comments = [];
-  const teams = [];
+  const first = await queryGraph(document(name, vars, Object.values(fields)), variables);
+  if (first.json?.data && !graphError(first.json)) return { data: first.json.data, errors, requests: 1 };
+  const data = {};
+  const results = await Promise.all(aliases.map((a) => queryGraph(document(`${name}_${a}`, vars, [fields[a]]), variables)));
+  results.forEach((r, i) => {
+    const err = graphError(r.json);
+    if (err) errors.push(`${aliases[i]}: ${err}`.slice(0, 200));
+    if (r.json?.data?.[aliases[i]]) data[aliases[i]] = r.json.data[aliases[i]];
+  });
+  return { data, errors, requests: 1 + aliases.length };
+}
 
-  const goalsRes = await queryGraph(ISSUE_GOALS_QUERY, { id: issueAri });
-  const goalsErr = graphError(goalsRes.json);
-  if (goalsErr) errors.push(`goals: ${goalsErr}`);
-  for (const edge of goalsRes.json?.data?.jiraWorkItemGoals?.edges || []) {
-    const n = edge.node;
-    goals.push({ id: String(n.id), name: n.name || n.key || '', url: n.url || '', owner: n.owner?.name || null });
-  }
+const toLink = (kind) => (n) => ({
+  ari: String(n.id || ''),
+  key: n.key || '',
+  summary: n.summary || '',
+  kind,
+  statusName: n.status?.name || '',
+  statusCategory: n.status?.statusCategory?.name || '',
+  assignee: n.assignee?.name || null,
+  source: 'graph',
+});
 
-  const hierarchyRes = await queryGraph(ISSUE_HIERARCHY_QUERY, { id: issueAri });
-  const hierarchyErr = graphError(hierarchyRes.json);
-  if (hierarchyErr) errors.push(`hierarchy: ${hierarchyErr}`);
-  for (const edge of hierarchyRes.json?.data?.jiraWorkItemHierarchy?.edges || []) {
-    const n = edge.node;
-    links.push({
-      key: n.key || '',
-      summary: n.summary || '',
-      kind: KIND_MAP[n.__kind] || 'linked',
-      statusName: n.status?.name || '',
-      statusCategory: n.status?.statusCategory?.name || '',
-      assignee: n.assignee?.name || null,
-    });
-  }
+/** Goals, hierarchy, comments, pull requests and deployments around one work item. */
+export async function fetchIssueGraph(issueAri) {
+  const { data, errors, requests } = await runFields('issueContext', '$id: ID!', ISSUE_FIELDS, { id: issueAri });
+  const links = [
+    ...nodes(data, 'blockedBy').map(toLink('blocked_by')),
+    ...nodes(data, 'blocks').map(toLink('blocks')),
+    ...nodes(data, 'children').map(toLink('child')),
+    ...nodes(data, 'parent').map(toLink('parent')),
+    ...nodes(data, 'linked').map(toLink('linked')),
+  ].filter((l) => l.key);
+  return {
+    goals: nodes(data, 'goals').map((n) => ({ id: String(n.id), name: n.name || n.key || '', url: n.url || '', owner: n.owner?.name || null, state: null })),
+    links,
+    comments: nodes(data, 'comments').filter((n) => !n.deleted).map((n) => ({ id: String(n.id), author: n.author?.name || '', body: n.content || '', createdAt: n.createdAt || '' })),
+    pullRequests: nodes(data, 'pullRequests'),
+    deployments: nodes(data, 'deployments'),
+    errors,
+    requests,
+  };
+}
 
-  const commentsRes = await queryGraph(ISSUE_COMMENTS_QUERY, { id: issueAri });
-  const commentsErr = graphError(commentsRes.json);
-  if (commentsErr) errors.push(`comments: ${commentsErr}`);
-  for (const edge of commentsRes.json?.data?.jiraWorkItemComments?.edges || []) {
-    const n = edge.node;
-    comments.push({ id: String(n.id), author: n.author?.name || '', body: n.content || '', createdAt: n.createdAt || '' });
-  }
+/** The open work that blocks each given work item, one hop further out than the issue page shows. */
+export async function fetchBlockersOf(items) {
+  if (items.length === 0) return { byKey: {}, errors: [] };
+  const fields = {};
+  const variables = {};
+  items.forEach((item, i) => {
+    fields[`b${i}`] = `b${i}: jiraWorkItemHierarchy(id: $id${i}, first: 10, kinds: [BLOCKED_BY]) { edges { node { ${WORK_ITEM} } } }`;
+    variables[`id${i}`] = item.ari;
+  });
+  const vars = items.map((_, i) => `$id${i}: ID!`).join(', ');
+  const { data, errors } = await runFields('blockerChain', vars, fields, variables);
+  const byKey = {};
+  items.forEach((item, i) => { byKey[item.key] = nodes(data, `b${i}`).map(toLink('blocked_by')).filter((l) => l.key); });
+  return { byKey, errors };
+}
 
-  let teamList = teams;
-  if (userAri) {
-    const teamsRes = await queryGraph(USER_TEAMS_QUERY, { userId: userAri });
-    const teamsErr = graphError(teamsRes.json);
-    if (teamsErr) errors.push(`teams: ${teamsErr}`);
-    teamList = (teamsRes.json?.data?.atlassianUserInTeams?.edges || []).map((e) => ({ id: String(e.node.id), displayName: e.node.displayName || '' }));
-  }
+/** The newest update of each goal carries its state, on track, at risk or off track. */
+export async function fetchGoalStates(goalIds) {
+  if (goalIds.length === 0) return { states: {}, errors: [] };
+  const fields = {};
+  const variables = {};
+  goalIds.forEach((id, i) => {
+    fields[`g${i}`] = `g${i}: atlassianGoalUpdates(goalId: $g${i}, first: 5) { edges { node { ... on AtlassianGoalUpdate { createdAt newState } } } }`;
+    variables[`g${i}`] = id;
+  });
+  const { data, errors } = await runFields('goalStates', goalIds.map((_, i) => `$g${i}: ID!`).join(', '), fields, variables);
+  const states = {};
+  goalIds.forEach((id, i) => {
+    const newest = nodes(data, `g${i}`).filter((u) => u.newState).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+    if (newest) states[id] = newest.newState;
+  });
+  return { states, errors };
+}
 
-  return { goals, links, comments, teams: teamList, scopesMissing, errors };
+const OWNER_FIELDS = {
+  teams: `teams: atlassianUserInTeams(userId: $userId, first: 10) { edges { node { ... on AtlassianTeam { id displayName } } } }`,
+  assigned: `assigned: atlassianUserAssignedJiraWorkItems(userId: $userId, first: 25) { edges { node { ... on JiraWorkItem { key status { statusCategory { name } } } } } }`,
+};
+
+/** The teams the owner sits in and how much open work they already carry. */
+export async function fetchOwnerContext(userAri) {
+  const { data, errors } = await runFields('ownerContext', '$userId: ID!', OWNER_FIELDS, { userId: userAri });
+  const assigned = data.assigned ? nodes(data, 'assigned') : null;
+  return {
+    teams: nodes(data, 'teams').map((n) => ({ id: String(n.id), displayName: n.displayName || '' })),
+    openWork: assigned ? assigned.filter((n) => String(n.status?.statusCategory?.name || '').toLowerCase() !== 'done').length : null,
+    errors,
+  };
 }

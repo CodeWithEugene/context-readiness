@@ -39,3 +39,9 @@ export async function createTaskKey(input) {
   const packed = exports.create_task_key_wasm(ptr, len);
   return readString(exports, packed);
 }
+
+export async function summariseRelease(briefs) {
+  const exports = await load();
+  const { ptr, len } = writeString(exports, JSON.stringify(briefs));
+  return JSON.parse(readString(exports, exports.summarise_release_wasm(ptr, len)));
+}
