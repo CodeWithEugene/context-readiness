@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
   Text, Heading, Stack, Inline, Box, Button, Lozenge, Spinner, SectionMessage,
-  List, ListItem, Tag, TagGroup, CodeBlock, xcss,
+  List, ListItem, Tag, ProgressBar, Strong, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -12,25 +12,32 @@ const gapBox = xcss({ borderWidth: 'border.width', borderStyle: 'solid', borderC
 
 function ConfidenceBadge({ brief }) {
   return (
+    <Stack space="space.100">
+      <Inline space="space.100" alignBlock="baseline">
+        <Heading as="h2">{`${brief.confidence}`}</Heading>
+        <Text color="color.text.subtle">of 100 readiness</Text>
+      </Inline>
+      <ProgressBar value={brief.confidence / 100} appearance={brief.confidenceLabel === 'high' ? 'success' : 'default'} ariaLabel={`Readiness ${brief.confidence} of 100`} />
     <Inline space="space.100" alignBlock="center" shouldWrap>
       <Lozenge appearance={CONFIDENCE_APPEARANCE[brief.confidenceLabel] || 'default'}>
-        {`${brief.confidence} of 100, ${brief.confidenceLabel} confidence`}
+        {`${brief.confidenceLabel} confidence`}
       </Lozenge>
       <Lozenge appearance={brief.freshness === 'fresh' ? 'success' : brief.freshness === 'partial' ? 'moved' : 'default'}>
         {brief.freshness}
       </Lozenge>
     </Inline>
+    </Stack>
   );
 }
 
-function GapCard({ gap, onCreate, busy }) {
+function GapCard({ gap, evidence, onCreate, busy }) {
   const [expanded, setExpanded] = useState(false);
   return (
     <Box xcss={gapBox}>
       <Stack space="space.100">
         <Inline space="space.100" alignBlock="center" shouldWrap>
           <Lozenge appearance={SEVERITY_APPEARANCE[gap.severity] || 'default'}>{gap.severity}</Lozenge>
-          <Text>{gap.title}</Text>
+          <Text><Strong>{gap.title}</Strong></Text>
         </Inline>
         <Text>{gap.detail}</Text>
         <Inline space="space.100" shouldWrap>
@@ -42,7 +49,12 @@ function GapCard({ gap, onCreate, busy }) {
           </Button>
         </Inline>
         {expanded && (
-          <Text>{`Evidence references, ${gap.evidenceIds.join(', ') || 'none'}`}</Text>
+          <List>
+            {gap.evidenceIds.map((id) => {
+              const e = evidence.find((x) => x.id === id);
+              return <ListItem key={id}><Text color="color.text.subtle">{e ? `${e.title}, ${e.summary}` : id}</Text></ListItem>;
+            })}
+          </List>
         )}
       </Stack>
     </Box>
@@ -74,10 +86,7 @@ function Brief({ brief }) {
 
   return (
     <Stack space="space.200">
-      <Inline space="space.100" alignBlock="center" shouldWrap>
-        <Heading as="h3">Context Readiness</Heading>
-      </Inline>
-      <Text>{brief.summary ? `Readiness for ${brief.issueKey}, ${brief.summary}` : `Readiness for ${brief.issueKey}`}</Text>
+      <Text color="color.text.subtle">{brief.summary ? `Readiness for ${brief.issueKey}, ${brief.summary}` : `Readiness for ${brief.issueKey}`}</Text>
       <ConfidenceBadge brief={brief} />
       {brief.freshness === 'partial' && (
         <SectionMessage appearance="warning" title="Partial context">
@@ -91,7 +100,7 @@ function Brief({ brief }) {
       )}
       <Heading as="h4">{brief.gaps.length === 0 ? 'No gaps found, ready to ship' : `${brief.gaps.length} gap${brief.gaps.length === 1 ? '' : 's'} before this ships`}</Heading>
       {brief.gaps.map((gap, i) => (
-        <GapCard key={`${gap.code}-${i}`} gap={gap} onCreate={onCreate} busy={busy} />
+        <GapCard key={`${gap.code}-${i}`} gap={gap} evidence={brief.evidence} onCreate={onCreate} busy={busy} />
       ))}
       <Heading as="h4">{`Evidence, ${brief.evidence.length} item${brief.evidence.length === 1 ? '' : 's'}`}</Heading>
       {brief.evidence.length === 0 && <Text>No evidence yet. Assign an owner, link a goal or link related work.</Text>}
@@ -132,7 +141,6 @@ const App = () => {
   if (state.loading) {
     return (
       <Stack space="space.200">
-        <Heading as="h3">Context Readiness</Heading>
         <Inline space="space.100" alignBlock="center">
           <Spinner size="small" />
           <Text>Reading context from the Teamwork Graph</Text>
@@ -144,7 +152,6 @@ const App = () => {
   if (state.error) {
     return (
       <Stack space="space.200">
-        <Heading as="h3">Context Readiness</Heading>
         <SectionMessage appearance="error" title="Could not build the brief">
           <Text>{`${state.error.error}${state.error.requestId ? `, request ${state.error.requestId}` : ''}`}</Text>
         </SectionMessage>
@@ -157,7 +164,7 @@ const App = () => {
     <Stack space="space.200">
       <Brief brief={state.brief} />
       <Button appearance="subtle" onClick={load}>Refresh brief</Button>
-      <Text>{`Computed in ${state.brief.durationMs ?? 0} ms, request ${state.brief.requestId || 'unknown'}`}</Text>
+      <Text size="small" color="color.text.subtlest">{`Computed in ${state.brief.durationMs ?? 0} ms`}</Text>
     </Stack>
   );
 };

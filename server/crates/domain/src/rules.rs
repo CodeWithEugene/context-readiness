@@ -128,7 +128,8 @@ pub fn rule_dependency_unowned(snapshot: &ContextSnapshot) -> Option<Vec<Gap>> {
 
 pub fn rule_comment_unresolved(snapshot: &ContextSnapshot) -> Option<Gap> {
     let reporter = snapshot.reporter.clone().unwrap_or_default();
-    if let Some(last) = snapshot.comments.last() {
+    // Sources do not return comments in date order, so take the newest by its ISO timestamp.
+    if let Some(last) = snapshot.comments.iter().max_by(|a, b| a.created_at.cmp(&b.created_at)) {
         let from_other = !last.author.is_empty() && last.author != reporter;
         if from_other && last.body.contains('?') {
             return Some(gap(

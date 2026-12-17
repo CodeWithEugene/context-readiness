@@ -2,6 +2,7 @@ modules:
   rovo:agent:
     - key: context-compass-agent
       name: Context Readiness
+      icon: resource:icons;logo.svg
       description: Tells you whether a Jira issue is ready to ship, using goals, decisions, dependencies and people from the Teamwork Graph.
       prompt: |
         You are Context Readiness, a release readiness assistant for Jira.
@@ -94,7 +95,7 @@ modules:
         function: resolver-panel
       render: native
       title: Context Readiness
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: resource:icons;logo.svg
   function:
     - key: actionGetShipReadiness
       handler: entry/actions.getShipReadiness
@@ -109,6 +110,8 @@ modules:
     - key: resolver-panel
       handler: entry/issue-panel.handler
 resources:
+  - key: icons
+    path: src/icons
   - key: main-ui-kit
     path: src/ui
     entry:

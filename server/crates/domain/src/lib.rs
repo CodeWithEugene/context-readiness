@@ -143,6 +143,16 @@ mod tests {
     }
 
     #[test]
+    fn answered_question_has_no_gap_whatever_the_input_order() {
+        let mut s = linked_snapshot();
+        let reply = Comment { id: "c2".into(), author: "Eugene".into(), body: "Yes, signed off.".into(), created_at: "2026-12-16T00:00:00Z".into() };
+        let question = Comment { id: "c1".into(), author: "Ada".into(), body: "Should we ship?".into(), created_at: "2026-12-15T00:00:00Z".into() };
+        s.comments = vec![reply, question];
+        let brief = compute_brief(&s);
+        assert!(!brief.gaps.iter().any(|g| g.code == "COMMENT_UNRESOLVED"));
+    }
+
+    #[test]
     fn missing_scopes_mark_partial() {
         let mut s = linked_snapshot();
         s.source.graph_scopes_missing = vec!["read:graph:goal:atlassian".into()];
