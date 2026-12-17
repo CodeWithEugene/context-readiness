@@ -75,7 +75,8 @@ Path, `~/Tools/OpenMontage/projects/context-compass-demo/film/renders/Context-Co
 Marketplace.
 
 - The Developer Space Context Compass is now published, so the vendor profile exists on the Atlassian Marketplace. Vendor id 994542380.
-- The app listing itself is not created yet. The Marketplace Create app page at `marketplace.atlassian.com/manage/apps/create` currently offers only the Connect and Data Center artifact upload. The docs say a Forge app appears there through a "Choose a Forge app" dropdown once the space is published and the app is in production with sharing on, which is true for this app, so the selector is likely still propagating. Retry it later, then paste the listing or review ticket link into the Marketplace bonus prize URL field.
+- The Forge app listing is created. On `marketplace.atlassian.com/manage/apps/create` the "Upload app" dropdown has a "Forge app" option that reveals the context-compass app selector. Listing chosen, vendor Context Compass, version 2.2.0, Jira Cloud compatibility, app key `com.codewitheugene.contextcompass`, app name Context Compass, logo uploaded, tagline "Ship readiness briefs from the Teamwork Graph", summary 239 characters, categories Software development and Project management, keywords Release Management, Work item Tracking, Automation and Reporting, more details filled, personal data answered No.
+- Marketplace app id `3299194203`, version `2002000`. The listing is a draft while the public transition wizard is unfinished. The wizard is stuck on the About app step, the Next button does not advance and no validation message appears. Continue the transition at `https://marketplace.atlassian.com/manage/apps/3299194203/versions/2002000/transition`, then take the listing or review ticket link into the Marketplace bonus URL field.
 - `forge build` succeeds, build tag `b1bce8f1-e5f1-4041-9ec5-93af5d3be47a`.
 
 MCP with Claude.
