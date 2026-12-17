@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#357DE8"/><stop offset="1" stop-color="#1558BC"/></linearGradient></defs>
+  <rect width="144" height="144" rx="32" fill="url(#g)"/>
+  <g stroke="#CFE1FD" stroke-width="4" stroke-linecap="round" opacity=".55">
+    <line x1="38" y1="74" x2="40" y2="40"/><line x1="40" y1="40" x2="104" y2="48"/><line x1="104" y1="48" x2="110" y2="104"/>
+  </g>
+  <g fill="#CFE1FD" opacity=".55"><circle cx="40" cy="40" r="6"/><circle cx="110" cy="104" r="6"/></g>
+  <polyline points="38,74 62,98 104,48" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#fff"><circle cx="38" cy="74" r="10"/><circle cx="62" cy="98" r="10"/><circle cx="104" cy="48" r="10"/></g>
+  <circle cx="104" cy="48" r="4.5" fill="#22A06B"/>
+</svg>

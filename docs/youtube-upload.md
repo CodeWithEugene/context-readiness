@@ -4,22 +4,22 @@ Everything needed to publish the Context Readiness demo video.
 
 ## File to upload
 
-`~/Tools/OpenMontage/projects/context-compass-demo/film/renders/Context-Compass-Demo.mp4`
+`~/Tools/OpenMontage/projects/context-readiness-demo/film/renders/Context-Readiness-Demo-4K.mp4`
 
-2 minutes 20 seconds, 1920 by 1080, 30 fps, H.264 with AAC audio, 11.3 MB.
+2 minutes 9 seconds, 3840 by 2160, 30 fps, H.264 with AAC audio, mastered to minus 14 LUFS. A real product demo recorded on the dev site. How it was made is in `docs/demo-film/README.md`.
 
 ## Thumbnail
 
-`~/Tools/OpenMontage/projects/context-compass-demo/youtube-thumbnail.png`
+`~/Tools/OpenMontage/projects/context-readiness-demo/thumb/youtube-thumbnail.png`
 
-1280 by 720, the real brief scene with the Context Readiness band, the tagline and the Codegeist 2026 badge.
+1280 by 720, solid Atlassian blue, the logo, the line "Is it really ready to ship?" and a real frame of the brief at 0 of 100.
 
 ## Title
 
-Use this exact title, 91 characters, under the 100 character limit.
+Use this exact title, 71 characters, under the 100 character limit.
 
 ```text
-Context Readiness: Ship readiness from the Teamwork Graph | Codegeist 2026
+Context Readiness for Jira: is it really ready to ship? | Codegeist 2026
 ```
 
 Shorter alternative if you prefer a tighter line.
@@ -42,15 +42,16 @@ Built for Codegeist 2026, the theme Build with context, Ship with confidence.
 
 What you will see
 
-0:00 The problem, context scattered across tools
-0:25 Context Readiness
-0:50 The Ship Readiness Brief on a real Jira issue
-1:09 Turning a gap into linked work, idempotently
-1:19 Ask the Rovo agent
-1:32 Atlassian MCP tools
-1:42 Release readiness across issues
-1:52 Under the hood, Forge with a Rust core compiled to WebAssembly
-2:10 End
+0:00 Context Readiness
+0:04 Release day. Is it really ready to ship?
+0:10 Open the brief on a real Jira issue, 0 of 100
+0:39 Turn a gap into linked work, without duplicates
+0:50 Close the gaps, readiness rises to 55
+1:02 Answer the open question in the issue, 60
+1:15 Ask the Context Readiness agent in Rovo
+1:37 Atlassian MCP, any agent can call the same check
+1:47 Under the hood, Forge with Rust compiled to WebAssembly
+2:01 End
 
 Technical notes
 
@@ -83,35 +84,36 @@ atlassian forge, forge app, codegeist, codegeist 2026, teamwork graph, atlassian
 | Field | Value |
 | --- | --- |
 | Visibility | Public |
-| Audience | Yes, it is made for kids, select No |
+| Audience | Not made for kids |
 | Age restriction | No |
 | Category | Science and Technology |
 | Video language | English |
 | Caption certification | None, or add captions later |
 | Comments | On |
 | License | Standard YouTube licence |
-| Altered content disclosure | No, the narration is a synthetic voice. See the note below |
+| Altered content disclosure | Yes, synthetic narration and music. See the note below |
 | Embedding | On |
 | Notifications | On, to subscribers |
 
 ## Altered content disclosure
 
-YouTube asks whether the content is altered or synthetic. The narration uses a cloned synthetic voice, so answer Yes, this video contains altered or synthetic content, and describe it as a synthetic narration voice over a screen recording. That is the honest answer and it does not limit reach.
+YouTube asks whether the content is altered or synthetic. The narration is a synthetic text to speech voice, so answer Yes and describe it as a synthetic narration voice over a real screen recording. The music is AI generated too. That is the honest answer and it does not limit reach.
 
 ## Chapters
 
 Paste into the description if YouTube does not auto detect them. The first chapter must be 0:00.
 
 ```text
-0:00 The problem
-0:25 Context Readiness
-0:50 The readiness brief
-1:09 Gaps into linked work
-1:19 Rovo agent
-1:32 Atlassian MCP tools
-1:42 Release readiness
-1:52 Under the hood
-2:10 End
+0:00 Context Readiness
+0:04 The question
+0:10 The readiness brief
+0:39 Gaps into linked work
+0:50 Close the gaps
+1:02 Answer in the issue
+1:15 Rovo agent
+1:37 Atlassian MCP
+1:47 Under the hood
+2:01 End
 ```
 
 ## After upload

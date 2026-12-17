@@ -1,43 +1,31 @@
-# Demo video script and storyboard
+# Demo film
 
-Target length 3 minutes 30, hard limit 5 minutes. Public on YouTube. Record the real app on the dev site.
+The submitted film is 2 minutes 9 seconds, 4K, narrated, with music. It is a real demo of the app on the dev site, recorded in Jira, not slides. How it is made and rebuilt is in `docs/demo-film/README.md`.
 
-## 0:00 to 0:20, the hook
+## Story
 
-On camera or voice over. A release manager is about to ship. They ask, is this really ready? Today they spend hours piecing together issues, docs, decisions and DMs, and still miss the one blocked dependency or the decision nobody made.
+One release issue goes from not ready to nearly ready on camera, and every surface of the app appears on the way.
 
-## 0:20 to 0:50, the promise
+| Time | Scene | What is on screen | Narration |
+| --- | --- | --- | --- |
+| 0:00 | Logo | The Context Readiness mark builds on white | None |
+| 0:04 | The question | Solid Atlassian blue, "Release day. Is it really ready to ship?" | Release day. The checkout rollout is scheduled. But is it really ready to ship? |
+| 0:10 | Open the brief | PLAT-33512 in Jira, View app actions, Context Readiness, the brief loads at 0 of 100 with four gaps and their evidence | Context Readiness lives inside the Jira issue. One click, and it reads the goals, people, dependencies and conversations around this work from the Teamwork Graph. Then, the answer is honest. Zero out of a hundred. A blocking fix is still open, nobody owns it, no goal is linked, and a question about the rollback plan has no reply. Every gap shows its evidence. |
+| 0:39 | Turn a gap into work | Create follow up task, PLAT-33514 created and linked, click again and it is reused | Turn a gap into work with one click. The follow up task is created and linked. Click again, and it reuses the same task, so there are never duplicates. |
+| 0:50 | Close the gaps | PLAT-33513 and PLAT-33514 set to Done in the linked work table, Refresh brief, 55 of 100 | Now the team closes the gaps. The blocking fix is done, and so is the follow up. Refresh, and readiness jumps to fifty five. |
+| 1:02 | Answer in the issue | A reply typed under the open question, Refresh brief, 60 of 100 with one gap left | Answer the open question right in the issue, and the brief updates again. Sixty, with one gap left. |
+| 1:15 | Ask the Rovo agent | Rovo, pick the Context Readiness agent, ask what is still missing, it calls Get ship readiness and answers with confidence 60 | Prefer to ask? The Context Readiness agent in Rovo reads the same brief, and tells you exactly what is still missing. |
+| 1:37 | Atlassian MCP | The real getShipReadiness call and its JSON result, confidence 60, readyToShip false | And through Atlassian MCP, any agent your team already uses can call the same readiness check as a tool. |
+| 1:47 | Under the hood | A diagram, Jira and the Teamwork Graph into a Forge function running Rust compiled to WebAssembly, out to the panel, Rovo and MCP | Under the hood, it is pure Forge. The readiness rules are Rust, compiled to WebAssembly, running inside the Forge function. No external servers, and no data leaves your site. |
+| 2:01 | End | The logo, Context Readiness for Jira, the tagline, Built on Atlassian Forge | Context Readiness for Jira. Build with context. Ship with confidence. |
 
-Context Readiness answers that question in seconds from the Teamwork Graph. Show one sentence on screen. Build with context, ship with confidence.
+## Craft rules the film follows
 
-## 0:50 to 2:30, the live demo
+- Only solid Atlassian blue `#1868DB` or white backgrounds, Atlassian colours only, Atlassian Sans and Atlassian Mono.
+- The camera pushes in on every click and on typing, and the cursor is drawn from the real mouse track.
+- Transitions each have a cause, an iris from the logo, the Jira window growing out of a card, blur swaps and whips between footage beats, and colour floods into the diagram and the end card.
+- The narrator is the KittenTTS 2 voice Miles. The music is MusicGen large, ducked under the voice, mastered to minus 14 LUFS.
 
-1. Open Jira issue PLAT-33509. Click View app actions, then Context Readiness. The panel opens.
-2. Show the confidence score, the freshness chip, the gaps sorted by severity and the evidence list.
-3. Expand a gap with Show evidence.
-4. Click Create follow up task. Show the new linked task key PLAT-33510. Click again and show it reuses the same task, no duplicate.
-5. Open Rovo Chat, ask the Context Readiness agent, is PLAT-33509 ready to ship. Show the agent answer with gaps and confidence. Ask it to create the tasks.
-6. Open the MCP tools, list get_ship_readiness, list_context_gaps and create_gap_task, and call get_ship_readiness.
-7. Open the Context Readiness global page, show onboarding and the release readiness table for several issues.
+## The first film
 
-## 2:30 to 3:00, under the hood
-
-Say the Forge modules used, the issue panel, global page, Rovo agent, actions and MCP. Show the manifest. Say the readiness rules and scoring are Rust compiled to Wasm inside the Forge function, no external hosting, no Forge LLM calls.
-
-## 3:00 to 3:30, impact and callouts
-
-The impact. Release managers cut readiness checks from hours to seconds and catch blocked dependencies and missing decisions before they ship. Call out every bonus prize on screen.
-
-- Best Agents, Rovo and Assignable agents, the `rovo:agent` and `action` modules.
-- Best app with Atlassian MCP, the `rovo:mcp` module.
-- Best apps with Teamwork Graph integration, curated graph queries.
-- Best Marketplace published app, the listing link.
-
-Close on the tagline and the Marketplace call to action.
-
-## Production notes
-
-- Record in one continuous browser session at 1080p, edit out dead time.
-- Seed the dev site first with the issues used in the demo, and confirm the graph has indexed them.
-- Keep the panel visible on screen for the whole demo, no slides over it.
-- Subtitles optional but helpful.
+The first cut, still named Context Compass, was published at https://youtu.be/vPGPf5sI3MM. It was replaced because it read as slides rather than a demo, used off brand colours and fonts, had a weak voice and music, and carried the old name.

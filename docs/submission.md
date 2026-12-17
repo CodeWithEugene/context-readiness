@@ -11,7 +11,7 @@ done, in progress, todo.
 | Item | Status | Notes |
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
-| Demo video under 5 minutes, public on YouTube, shows the app working | in progress | The first cut, https://youtu.be/vPGPf5sI3MM, still says Context Compass and is being redone as a real product demo under the new name |
+| Demo video under 5 minutes, public on YouTube, shows the app working | in progress | New 4K film rendered, 2 min 9 s, a real demo of PLAT-33512 going from 0 to 60, see `docs/demo.md`. Needs uploading to YouTube in place of the first cut, https://youtu.be/vPGPf5sI3MM |
 | Installation link works for judges | done | Production 2.4.0 with the Context Readiness name, distribution set to Sharing with anyone, Jira install target. Link in the field below |
 | App ID from the Developer Console | done | `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | in progress | Draft below |
@@ -108,4 +108,10 @@ Idempotency fix found and shipped.
 - The repository is now public at https://github.com/CodeWithEugene/context-readiness. A gitleaks scan of all 26 commits found no secrets before it went public.
 - In code, display names, crate names, the npm package name and GraphQL operation names changed. Manifest module keys such as `context-compass-agent` and `context-compass-mcp`, the `cc-` idempotency label and the Marketplace app key `com.codewitheugene.contextcompass` did not change, because existing installs, MCP tool names and created tasks depend on them.
 - The Developer Space and vendor are still named Context Compass.
+
+## Product changes made for the new film on December 17
+
+- The issue panel shows the score as a large number with an Atlassian progress bar, drops the repeated heading, lists real evidence titles under Show evidence and quiets the footer.
+- The issue panel and the Rovo agent use the Context Readiness logo as their icon, served from the `icons` resource.
+- Bug fix. The open question rule read the last comment in the order the source returned them, and the Teamwork Graph does not return them by date, so an answered question could still count as open. The rule now takes the newest comment by its timestamp. A regression test covers it, and all 14 domain tests pass.
 
