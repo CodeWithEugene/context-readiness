@@ -18,7 +18,7 @@ Context Readiness is a Forge app for Jira. It builds a Ship Readiness Brief for 
 1. Open any Jira issue and create or link some context first, so the graph and Jira have evidence to read. A quick path, set an assignee, add a link to another issue, add a label `needs-decision`, and leave a comment that ends with a question mark.
 2. On the issue page, click **View app actions** near the summary, then choose **Context Readiness**. The panel opens in the issue sidebar.
 3. The panel shows a confidence score out of 100 with a label, a freshness chip, the list of gaps sorted by severity, and the evidence list. Each gap shows a severity, a title and a detail.
-4. Click **Show evidence** on a gap to see its evidence references.
+4. Click **Show evidence** on a gap to see the evidence behind it.
 5. Click **Create follow up task** on a gap. A task is created in the same project and linked to the issue. A success message shows the new task key. Click the same button again and the existing task is reused, never a duplicate.
 6. Click **Refresh brief** to recompute.
 
@@ -39,12 +39,12 @@ What to expect on a fresh issue with little data, the brief is marked partial, c
 
 ## Test the Atlassian MCP tools
 
-Context Readiness exposes three tools through the Atlassian MCP server, `get_ship_readiness`, `list_context_gaps` and `create_gap_task`.
+Context Readiness exposes three tools through the Atlassian MCP server, `getShipReadiness`, `listContextGaps` and `createGapTask`. On a development install the names carry a `_development` suffix.
 
 1. In Rovo Studio, create a custom agent and enable the Context Readiness tools, or connect an MCP compatible client such as Claude or Cursor to the Atlassian MCP server for your site.
 2. List the tools and confirm the three above appear.
-3. Call `get_ship_readiness` with `{"issueKey": "PLAT-33509"}`. It returns the confidence, the readiness flag and the top gaps.
-4. Call `create_gap_task` with the issue key and a gap code such as `GOAL_UNLINKED`. It returns the linked task key, and repeating it returns the same key.
+3. Call `getShipReadiness` with an issue key, for example `{"issueKey": "PLAT-33512"}`. It returns the confidence, the readiness flag and the top gaps.
+4. Call `createGapTask` with the issue key and a gap code such as `GOAL_UNLINKED`. It returns the linked task key, and repeating it returns the same key.
 
 ## What the app does not do
 

@@ -17,13 +17,19 @@ Context Readiness answers with a Ship Readiness Brief.
 
 The same context is available three ways. A Jira panel for the release manager, a Rovo agent you can mention or assign, and Atlassian MCP tools that external agents such as Claude or Cursor can call.
 
-Target category, Apps for Software Teams. Target bonus prizes, Best Agents, Best app with Atlassian MCP, Best apps with Teamwork Graph integration, and Best Marketplace published app.
+Category, Apps for Software Teams. Bonus prize entered, Best app with Atlassian MCP, because Devpost allows one bonus prize per entry.
 
 Why it can win, the app uses the 2026 theme literally, combines the Teamwork Graph with Rovo and MCP in one coherent product, and ships a demo story a judge can retell in one sentence. The competitive research and the reasoning are in [docs/research/10-strategy-and-recommendation.md](docs/research/10-strategy-and-recommendation.md).
 
 ## Status
 
-Research complete. Specification in progress under `docs/specs/001-context-readiness/`. The Forge app is not built yet.
+Submitted to Codegeist 2026 on December 17, 2026.
+
+- Devpost project, https://devpost.com/software/context-readiness-for-jira
+- Demo video, https://youtu.be/8RdTk81WyHY
+- Production version 2.5.0 on Forge, installable through the link in `docs/submission.md`
+- Atlassian Marketplace listing, Context Readiness for Jira, pending Atlassian review
+- Specification under `docs/specs/001-context-readiness/`, testing notes for judges in `docs/testing-instructions.md`
 
 ## The Codegeist 2026 challenge
 
