@@ -23,7 +23,9 @@ Verified by hand on the dev site on December 17. Install from the public link, s
 
 Both apps run the same commit in production. The Marketplace app is at 3.0.0 and the judge copy at 2.0.0.
 
-Still open. The demo film shows version 2 and is being recorded again. MCP has not been verified again on the judge copy.
+MCP verified on the judge copy on December 18, through the Atlassian sign in server and the app endpoint. All six tools listed, and `getShipReadiness` for PLAT-33515 returned readiness 100, verdict ready, with Teamwork Graph evidence, in about 5 seconds.
+
+Still open. The demo film is being rendered again for version 3.
 
 ## Status legend
 

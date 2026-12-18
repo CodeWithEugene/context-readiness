@@ -8,7 +8,7 @@ const resolver = new Resolver();
 const define = (name, fn) => resolver.define(name, async (req) => {
   const started = Date.now();
   try {
-    const result = await fn(req.payload || {}, invocation(req.context));
+    const result = await fn(req.payload || {}, await invocation(req.context));
     log('GLOBAL', { call: name, error: result?.error || null, ms: Date.now() - started });
     return result;
   } catch (e) {

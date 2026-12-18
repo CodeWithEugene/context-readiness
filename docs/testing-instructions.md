@@ -76,6 +76,8 @@ claude mcp add --transport http context-readiness https://mcp.atlassian.com/forg
 
 3. Complete the Atlassian sign in, pick your site, then call `getShipReadiness` with `{"issueKey": "KEY-1"}`.
 
+Open the app once in Jira before the first MCP call. An MCP call does not carry the site id, so the app reuses the one it saw last on your site, and without it the first answer rests on Jira data only.
+
 The same tools are also available without any client. In Rovo Studio, create an agent and add the Context Readiness tools to it.
 
 A ready made `SKILL.md` for third party agents is in the repository at `docs/skill/context-readiness/SKILL.md`.

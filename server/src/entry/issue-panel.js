@@ -9,7 +9,7 @@ const guard = (name, fn) => resolver.define(name, async (req) => {
   if (!ISSUE_KEY.test(issueKey)) return { error: 'ISSUE_NOT_FOUND' };
   const started = Date.now();
   try {
-    const result = await fn(req, issueKey, invocation(req.context));
+    const result = await fn(req, issueKey, await invocation(req.context));
     log('PANEL', { call: name, error: result?.error || null, score: result?.score ?? null, graphObjects: result?.source?.graphObjects ?? null, ms: Date.now() - started });
     return result;
   } catch (e) {
@@ -59,7 +59,7 @@ export async function status(payload) {
   const issueKey = payload?.extension?.issue?.key || '';
   if (!ISSUE_KEY.test(issueKey)) return {};
   try {
-    const brief = await readiness({ issueKey, ...invocation(payload) });
+    const brief = await readiness({ issueKey, ...(await invocation(payload)) });
     if (brief.error) return {};
     return { status: { type: 'lozenge', value: { label: `${WORDS[brief.verdict]} ${brief.score}`, type: LOZENGE[brief.verdict] } } };
   } catch {

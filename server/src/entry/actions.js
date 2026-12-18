@@ -16,7 +16,7 @@ async function briefFor(payload, context, tool) {
   const issueKey = cleanKey(input(payload, 'issueKey'));
   if (!ISSUE_KEY.test(issueKey)) return { error: invalid('issueKey must look like PROJ-123') };
   const started = Date.now();
-  const brief = await readiness({ issueKey, ...site(payload, context) });
+  const brief = await readiness({ issueKey, ...(await site(payload, context)) });
   log('ACTION', { tool, error: brief.error || null, score: brief.score ?? null, gaps: brief.gaps?.length ?? null, graphObjects: brief.source?.graphObjects ?? null, ms: Date.now() - started });
   return brief.error ? { error: { error: brief.error, issueKey } } : { brief, issueKey };
 }
@@ -66,7 +66,7 @@ export async function getReleaseReadinessAction(payload, context) {
   const versionName = input(payload, 'versionName').slice(0, 255);
   if (!PROJECT_KEY.test(projectKey)) return invalid('projectKey must look like PROJ');
   const started = Date.now();
-  const release = await getReleaseReadiness({ projectKey, versionName: versionName || null, ...site(payload, context) });
+  const release = await getReleaseReadiness({ projectKey, versionName: versionName || null, ...(await site(payload, context)) });
   log('ACTION', { tool: 'getReleaseReadiness', error: release.error || null, issues: release.briefs?.length ?? null, ms: Date.now() - started });
   if (release.error) return { error: release.error, projectKey, versionName };
   if (release.summary.total === 0) {
@@ -86,7 +86,7 @@ export async function createGapTaskAction(payload, context) {
   const gapCode = cleanKey(input(payload, 'gapCode'));
   if (!ISSUE_KEY.test(issueKey) || !GAP_CODE.test(gapCode)) return invalid('issueKey and gapCode are required');
   try {
-    const brief = await readiness({ issueKey, ...site(payload, context) });
+    const brief = await readiness({ issueKey, ...(await site(payload, context)) });
     if (brief.error) return { error: brief.error, issueKey };
     const gap = brief.gaps.find((g) => g.code === gapCode);
     const result = await createGapTaskOnce({
@@ -108,7 +108,7 @@ export async function recordShipDecisionAction(payload, context) {
   const decision = input(payload, 'decision').toLowerCase();
   if (!ISSUE_KEY.test(issueKey) || !['ship', 'hold'].includes(decision)) return invalid('issueKey is required and decision must be ship or hold');
   try {
-    const result = await recordDecision({ issueKey, decision, note: input(payload, 'note'), ...site(payload, context) });
+    const result = await recordDecision({ issueKey, decision, note: input(payload, 'note'), ...(await site(payload, context)) });
     log('ACTION', { tool: 'recordShipDecision', error: result.error || null, recorded: result.recorded ?? null });
     return result.error ? { error: result.error, issueKey } : result;
   } catch (e) {
