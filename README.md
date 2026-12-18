@@ -7,7 +7,7 @@ Context Readiness is a Forge app for Jira, and our entry for [Codegeist 2026](ht
 It reads the goals, people, dependencies, conversations, pull requests and deployments around the work from the Atlassian Teamwork Graph and Jira, and returns a verdict a release manager can act on and defend.
 
 - Devpost, https://devpost.com/software/context-readiness-for-jira
-- Demo video, https://youtu.be/8RdTk81WyHY
+- Demo video, https://youtu.be/w2egH6rbx0s
 - Try it, follow [docs/testing-instructions.md](docs/testing-instructions.md). It takes about five minutes and one click creates a sample release.
 
 ## The problem

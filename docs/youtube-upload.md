@@ -4,9 +4,9 @@ Everything needed to publish the Context Readiness demo video.
 
 ## File to upload
 
-`~/Tools/OpenMontage/projects/context-readiness-demo/film/renders/Context-Readiness-Demo-4K.mp4`
+`~/Tools/OpenMontage/projects/context-readiness-demo/film/renders/Context-Readiness-Demo-v3-4K.mp4`
 
-2 minutes 9 seconds, 3840 by 2160, 30 fps, H.264 with AAC audio, mastered to minus 14 LUFS. A real product demo recorded on the dev site. How it was made is in `docs/demo-film/README.md`.
+Version 3, 2 minutes 38 seconds, 3840 by 2160, 30 fps, H.264 with AAC audio, mastered to minus 14 LUFS. A real product demo recorded on the dev site. How it was made is in `docs/demo-film/README.md`.
 
 ## Thumbnail
 
@@ -34,40 +34,39 @@ Paste the block between the lines.
 
 ---
 
-Context Readiness tells a release manager whether a Jira issue is ready to ship. It reads the goals, people, decisions, dependencies and comments connected to the issue from the Atlassian Teamwork Graph and Jira, then returns a Ship Readiness Brief with a confidence score, the evidence behind it, the gaps that block shipping, and one click actions to close each gap.
+Context Readiness answers one question for a Jira work item or a whole release. Is it really ready to ship?
 
-The same brief is available three ways. A Jira issue panel, a Rovo agent you can mention or assign, and Atlassian MCP tools that external agents can call.
+It reads the goals, people, dependencies, conversations, pull requests and deployments around the work from the Atlassian Teamwork Graph and Jira. It returns a verdict and a score out of 100, finds the blocker of a blocker that the work item page never shows, and turns every gap into a linked task or an accepted risk. The ship or hold decision is recorded on the work item. The same brief is in Jira, in a Rovo agent and over Atlassian MCP.
 
-Built for Codegeist 2026, the theme Build with context, Ship with confidence.
+Built for Codegeist 2026, Build with context. Ship with confidence.
 
-What you will see
+Chapters
 
 0:00 Context Readiness
 0:04 Release day. Is it really ready to ship?
-0:10 Open the brief on a real Jira issue, 0 of 100
-0:39 Turn a gap into linked work, without duplicates
-0:50 Close the gaps, readiness rises to 55
-1:02 Answer the open question in the issue, 60
-1:15 Ask the Context Readiness agent in Rovo
-1:37 Atlassian MCP, any agent can call the same check
-1:47 Under the hood, Forge with Rust compiled to WebAssembly
-2:01 End
+0:10 Release readiness for a whole fix version
+0:28 The brief on a work item, and the hidden blocker
+0:51 Turn a gap into a linked task, exactly once
+1:05 Close the gaps, readiness climbs to 95
+1:20 Accept a risk, ready at 100, record the call
+1:37 The decision on the record
+1:45 Ask the Context Readiness agent in Rovo
+2:04 Atlassian MCP, a real tool call
+2:14 Under the hood, Forge with Rust compiled to WebAssembly
+2:28 End
 
-Technical notes
+How it is built
 
-- Atlassian Forge app, Jira only install, no external servers.
-- Readiness rules and confidence scoring in Rust, compiled to WebAssembly inside the Forge function.
-- Teamwork Graph API for context, Jira REST for issue data and linked task writes.
-- Rovo agent through the rovo:agent module, actions, and the rovo:mcp module for MCP tools.
-- No Forge LLM calls. No external egress. Deterministic, testable scoring.
-- Brief cache in Forge hosted storage with a 15 minute TTL. Task creation is idempotent through a Jira label, so a retry never creates a duplicate.
-
-Links
+- Atlassian Forge, Runs on Atlassian. No external servers, no egress and no Forge LLM calls.
+- Teamwork Graph API for goals, hierarchy, comments, pull requests, deployments and the blockers of each blocker.
+- Readiness rules and scoring in Rust, compiled to WebAssembly inside the Forge function.
+- Rovo agent, six action modules and the rovo:mcp module for Atlassian MCP tools.
+- Every call runs as the signed in user. Writes are idempotent.
 
 Code, https://github.com/CodeWithEugene/context-readiness
-Challenge, https://codegeist2026.devpost.com/
+Devpost, https://devpost.com/software/context-readiness-for-jira
 
-Built with the Atlassian Forge platform, the Atlassian Teamwork Graph, Rovo and the Atlassian MCP server. Codegeist 2026 submission, Apps for Software Teams.
+Codegeist 2026 submission, Apps for Software Teams.
 
 ---
 

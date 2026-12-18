@@ -40,6 +40,9 @@ The demo data is issue PLAT-33512 (Checkout v2 rollout), blocked by PLAT-33513, 
 
 ## Rendering on molab
 
+Use the notebook "Codegeist 2026 Context Readiness film". The account runs two sandboxes at a time, a sandbox stops when no tab holds its session page, and a sandbox lasts about 30 minutes, so upload, render and mix in one sitting. Clips are encoded on the Mac with `h264_videotoolbox` before upload.
+
+
 The render runs on a molab sandbox (20 cores, an RTX PRO 6000) rather than the Mac. Upload the project with the molab file API, then run the render as root with `HOME=/root` and `HYPERFRAMES_CACHE_DIR=/root/hfx`, because HyperFrames refuses a cache folder owned by another user.
 
 ```bash

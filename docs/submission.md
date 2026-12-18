@@ -25,7 +25,7 @@ Both apps run the same commit in production. The Marketplace app is at 3.0.0 and
 
 MCP verified on the judge copy on December 18, through the Atlassian sign in server and the app endpoint. All six tools listed, and `getShipReadiness` for PLAT-33515 returned readiness 100, verdict ready, with Teamwork Graph evidence, in about 5 seconds.
 
-Still open. The demo film is being rendered again for version 3.
+The version 3 film is public at https://youtu.be/w2egH6rbx0s and on Devpost, with the new story and nine new gallery stills. The version 2 film is unlisted, not deleted.
 
 ## Status legend
 
@@ -36,7 +36,7 @@ done, in progress, todo.
 | Item | Status | Notes |
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
-| Demo video under 5 minutes, public on YouTube, shows the app working | done | Public at https://youtu.be/8RdTk81WyHY, 2 min 9 s, 4K. A real demo of PLAT-33512 going from 0 to 60, see `docs/demo.md` |
+| Demo video under 5 minutes, public on YouTube, shows the app working | done | Version 3 film, public at https://youtu.be/w2egH6rbx0s, 2 min 38 s, 4K, published December 18. The version 2 film, https://youtu.be/8RdTk81WyHY, is now unlisted. See `docs/demo.md` |
 | Installation link works for judges | done | Judge copy, production 2.0.0 of app `b589c992`, Sharing with anyone, Jira only. Installed from the link on the dev site on December 17 and the brief loaded. Link in the field below |
 | App ID from the Developer Console | done | `b589c992-70f1-4b2c-889e-9d072a8dfa14`, the judge copy. The Marketplace app is `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | done | Project story and technology answer on Devpost |
@@ -82,7 +82,7 @@ https://developer.atlassian.com/console/install/b589c992-70f1-4b2c-889e-9d072a8d
 
 ## Demo film
 
-The submitted film is described in `docs/demo.md` and published at https://youtu.be/8RdTk81WyHY. It is 2 minutes 9 seconds in 4K. The file is `~/Tools/OpenMontage/projects/context-readiness-demo/film/renders/Context-Readiness-Demo-4K.mp4`, and the pipeline that made it is in `docs/demo-film/`. The first cut, https://youtu.be/vPGPf5sI3MM, still carried the old name and was replaced.
+The submitted film is described in `docs/demo.md` and published at https://youtu.be/w2egH6rbx0s. It is 2 minutes 9 seconds in 4K. The file is `~/Tools/OpenMontage/projects/context-readiness-demo/film/renders/Context-Readiness-Demo-4K.mp4`, and the pipeline that made it is in `docs/demo-film/`. The first cut, https://youtu.be/vPGPf5sI3MM, still carried the old name and was replaced.
 
 ## Marketplace and MCP status on December 16
 
