@@ -11,7 +11,7 @@ import json, pathlib
 
 HERE = pathlib.Path(__file__).parent
 BLUE, WHITE, INK, SUBTLE, LIGHT = "#1868DB", "#FFFFFF", "#172B4D", "#505F79", "#CFE1FD"
-NARR = {1: 5.6, 2: 12.0, 3: 14.5, 4: 10.5, 5: 8.9, 6: 7.8, 7: 8.1, 8: 7.6, 9: 12.6, 10: 5.7}
+NARR = {1: 5.6, 2: 15.0, 3: 17.2, 4: 10.8, 5: 9.1, 6: 9.1, 7: 8.8, 8: 8.4, 9: 7.6, 10: 12.6, 11: 5.7}
 
 FONTS = """
 @font-face { font-family: 'Atlassian Sans'; src: url('assets/fonts/AtlassianSans-latin.woff2') format('woff2'); font-weight: 100 900; }
@@ -20,34 +20,40 @@ FONTS = """
 
 # Footage scenes: segments are (clip, src_in, src_out, rate). cam keys are (src_t, scale, cx, cy).
 FOOTAGE = {
-    "panel": dict(clip="c1", segs=[(3.0, 32.4, 1.0)], label="Open the brief", narr=[(2, 0.6), (3, 14.5)], cam=[
-        (0, 1.0, 960, 540), (3.9, 1.0, 960, 540), (4.6, 2.0, 1228, 150), (7.9, 2.0, 1228, 150),
-        (8.9, 1.25, 840, 560), (9.7, 1.25, 840, 560), (10.4, 1.9, 650, 540), (13.7, 1.9, 650, 540),
-        (14.6, 1.3, 840, 540), (20.4, 1.3, 840, 540), (21.1, 1.8, 760, 560), (24.9, 1.8, 760, 560),
-        (25.7, 1.25, 840, 560), (40, 1.25, 840, 560)]),
-    "task": dict(clip="c2", segs=[(1.6, 13.6, 1.0)], label="Turn a gap into work", narr=[(4, 0.5)], cam=[
-        (0, 1.25, 840, 560), (2.2, 1.25, 840, 560), (2.9, 1.8, 720, 520), (20, 1.8, 720, 520)]),
-    "fixes": dict(clip="c3", segs=[(2.6, 14.9, 2.0), (15.6, 22.0, 1.0)], label="Close the gaps", narr=[(5, 0.4)], cam=[
-        (0, 1.2, 900, 450), (3.0, 1.2, 900, 450), (3.7, 2.0, 1000, 430), (14.9, 2.0, 1000, 430),
-        (15.6, 1.3, 840, 620), (17.0, 1.3, 840, 620), (17.7, 1.7, 700, 560), (30, 1.7, 700, 560)]),
-    "reply": dict(clip="c3b", segs=[(2.8, 10.4, 1.6), (11.6, 16.6, 3.0), (17.4, 23.6, 1.0)], label="Answer in the issue", narr=[(6, 2.2)], cam=[
-        (0, 1.3, 820, 700), (3.2, 1.3, 820, 700), (3.9, 1.9, 760, 900), (16.6, 1.9, 760, 900),
-        (17.4, 1.3, 840, 620), (19.4, 1.3, 840, 620), (20.2, 1.75, 700, 580), (30, 1.75, 700, 580)]),
-    "rovo": dict(clip="c4", segs=[(3.0, 6.2, 1.0), (27.2, 35.2, 2.0), (38.9, 44.3, 1.5), (44.3, 48.3, 1.0), (48.3, 54.8, 1.0)],
-                 label="Ask the Rovo agent", narr=[(7, 0.5)], cam=[
-        (0, 1.0, 960, 540), (3.4, 1.0, 960, 540), (4.1, 1.8, 1700, 120), (6.2, 1.8, 1700, 120),
-        (27.2, 1.8, 1650, 300), (35.2, 1.8, 1650, 300), (38.9, 1.8, 1650, 760), (44.3, 1.8, 1650, 760),
-        (44.6, 1.9, 1700, 430), (51.6, 1.9, 1700, 430), (52.7, 1.0, 960, 540), (60, 1.0, 960, 540)]),
+    "release": dict(clip="r1", segs=[(1.8, 12.4, 1.5), (12.4, 24.0, 1.0)], label="Release readiness", narr=[(2, 0.5)], cam=[
+        (0, 1.0, 960, 540), (2.6, 1.0, 960, 540), (3.3, 1.9, 720, 320), (12.6, 1.9, 720, 320),
+        (13.6, 1.45, 930, 430), (40, 1.45, 930, 430)]),
+    "brief": dict(clip="r2", segs=[(2.8, 9.4, 1.6), (9.4, 13.5, 1.0), (13.5, 16.5, 1.5), (16.5, 27.0, 1.0), (27.0, 31.0, 1.3)],
+                  label="The brief on a work item", narr=[(3, 1.6)], cam=[
+        (0, 1.0, 960, 540), (3.3, 1.0, 960, 540), (3.9, 2.0, 1228, 150), (6.4, 2.0, 1228, 150),
+        (7.6, 1.3, 840, 560), (13.5, 1.3, 840, 560), (16.4, 1.6, 760, 600), (21.0, 1.6, 760, 600),
+        (21.7, 1.9, 760, 740), (27.0, 1.9, 760, 740), (28.0, 1.3, 840, 620), (40, 1.3, 840, 620)]),
+    "task": dict(clip="r3", segs=[(2.0, 16.5, 1.0)], label="Turn a gap into work", narr=[(4, 0.4)], cam=[
+        (0, 1.25, 840, 560), (2.6, 1.25, 840, 560), (3.3, 1.9, 620, 680), (20, 1.9, 620, 680)]),
+    "fixes": dict(clip="r4", segs=[(2.2, 6.0, 1.3), (6.0, 9.6, 2.0), (9.6, 16.9, 2.5), (16.9, 21.5, 3.0), (21.5, 27.0, 1.0)],
+                  label="Close the gaps", narr=[(5, 1.0)], cam=[
+        (0, 1.2, 900, 450), (2.6, 1.2, 900, 450), (3.2, 2.0, 1000, 410), (6.2, 2.0, 1000, 410),
+        (9.4, 1.8, 700, 900), (17.0, 1.8, 700, 900), (21.3, 1.6, 700, 640), (23.0, 1.6, 760, 620), (40, 1.6, 760, 620)]),
+    "risk": dict(clip="r5", segs=[(2.4, 10.6, 1.4), (10.6, 17.5, 1.0), (17.5, 19.0, 2.0), (19.0, 24.0, 1.0)],
+                 label="Accept a risk, record the call", narr=[(6, 0.4), (7, 12.4)], cam=[
+        (0, 1.25, 840, 600), (2.8, 1.25, 840, 600), (3.5, 1.8, 700, 780), (10.8, 1.8, 700, 780),
+        (11.8, 1.5, 760, 620), (18.6, 1.5, 760, 620), (19.4, 1.6, 700, 560), (30, 1.6, 700, 560)]),
+    "record": dict(clip="r5b", segs=[(1.0, 9.5, 1.0)], label="On the record", narr=[], cam=[
+        (0, 1.25, 840, 600), (1.6, 1.25, 840, 600), (2.6, 1.7, 760, 640), (20, 1.7, 760, 640)]),
+    "rovo": dict(clip="r6", segs=[(2.6, 4.6, 1.0), (4.6, 21.0, 8.0), (21.0, 31.5, 2.5), (31.5, 38.0, 2.0), (38.0, 46.0, 1.0)],
+                 label="Ask the Rovo agent", narr=[(8, 6.0)], cam=[
+        (0, 1.0, 960, 540), (3.2, 1.0, 960, 540), (4.0, 1.7, 1700, 400), (37.5, 1.7, 1700, 400),
+        (38.6, 2.0, 1710, 420), (60, 2.0, 1710, 420)]),
 }
 
 # Order, durations, transitions into each scene (kind, overlap seconds, origin x, y).
 ORDER = [
-    ("intro", 4.6, None), ("question", 6.8, ("iris", 0.6, 960, 470)), ("panel", None, ("card", 0.7, 960, 540)),
-    ("task", None, ("blur", 0.4, 0, 0)), ("fixes", None, ("whip", 0.4, 0, 0)), ("reply", None, ("blur", 0.4, 0, 0)),
-    ("rovo", None, ("whip", 0.4, 0, 0)), ("mcp", 10.6, ("iris", 0.6, 1700, 430)), ("hood", 14.6, ("flood", 0.6, 960, 540)),
-    ("end", 9.0, ("iris", 0.6, 960, 540)),
+    ("intro", 4.6, None), ("question", 6.8, ("iris", 0.6, 960, 470)), ("release", None, ("card", 0.7, 960, 540)),
+    ("brief", None, ("whip", 0.4, 0, 0)), ("task", None, ("blur", 0.4, 0, 0)), ("fixes", None, ("whip", 0.4, 0, 0)),
+    ("risk", None, ("blur", 0.4, 0, 0)), ("record", None, ("blur", 0.4, 0, 0)), ("rovo", None, ("whip", 0.4, 0, 0)),
+    ("mcp", 10.6, ("iris", 0.6, 1700, 430)), ("hood", 14.6, ("flood", 0.6, 960, 540)), ("end", 9.0, ("iris", 0.6, 960, 540)),
 ]
-TEXT_NARR = {"question": [(1, 0.5)], "mcp": [(8, 0.8)], "hood": [(9, 0.6)], "end": [(10, 1.4)]}
+TEXT_NARR = {"question": [(1, 0.5)], "mcp": [(9, 0.8)], "hood": [(10, 0.6)], "end": [(11, 1.4)]}
 
 
 def seg_plan(segs):
@@ -236,16 +242,21 @@ def text_scenes():
     tl.to('#question-copy', { scale: 1.06, opacity: 0, filter: 'blur(10px)', duration: 0.45, ease: 'power3.in' }, 6.15);""")
 
     # 8. MCP, white with a terminal card showing the real tool call and result.
-    lines = [("c", "agent ▸ tools/call  getShipReadiness"), ("p", '        { "issueKey": "PLAT-33512" }'), ("g", ""),
-             ("m", "← 200  in 4.8 s"), ("p", "{"), ("p", '  "issueKey": "PLAT-33512",'),
-             ("h", '  "confidence": 60,'), ("h", '  "confidenceLabel": "medium",'), ("h", '  "readyToShip": false,'),
-             ("p", '  "topGaps": [{ "code": "GOAL_UNLINKED", … }]'), ("p", "}")]
+    # The card shows a real tools/call response, saved by the capture step. It is never typed in by hand.
+    mcp = json.loads((HERE / "data" / "mcp-ready.json").read_text())
+    res, ms = mcp["result"], mcp["ms"]
+    q = lambda v: json.dumps(v, ensure_ascii=False)
+    lines = [("c", "agent ▸ tools/call  getShipReadiness"), ("p", '        { "issueKey": ' + q(res["issueKey"]) + " }"), ("g", ""),
+             ("m", f"← 200  in {ms / 1000:.1f} s"), ("p", "{"),
+             ("h", f'  "readiness": {res["readiness"]},'), ("h", f'  "verdict": {q(res["verdict"])},'),
+             ("h", f'  "readyToShip": {q(res["readyToShip"])},'), ("p", f'  "acceptedRisks": {res["acceptedRisks"]},'),
+             ("p", f'  "evidenceFromTeamworkGraph": {res["evidenceFromTeamworkGraph"]}'), ("p", "}")]
     term = "\n".join(f'          <div class="mcp-line mcp-{k}" id="mcp-l{i}">{(t or "&nbsp;").replace("<", "&lt;")}</div>' for i, (k, t) in enumerate(lines))
     out["mcp"] = (f"""      <div id="mcp-bg"></div>
       <div id="mcp-left">
         <div id="mcp-kicker">Atlassian MCP</div>
-        <div id="mcp-title">Any agent can call<br/>the same check</div>
-        <div id="mcp-sub">getShipReadiness<br/>listContextGaps<br/>createGapTask</div>
+        <div id="mcp-title">Any agent can call<br/>the same six tools</div>
+        <div id="mcp-sub">getShipReadiness<br/>getReleaseReadiness<br/>listContextGaps<br/>explainEvidence<br/>createGapTask<br/>recordShipDecision</div>
       </div>
       <div id="mcp-card" data-hold>
         <div id="mcp-bar"><span></span><span></span><span></span><em>mcp.atlassian.com/forge/…</em></div>
@@ -254,7 +265,7 @@ def text_scenes():
         </div>
       </div>""", f"""
     #mcp-bg {{ position: absolute; inset: 0; background: {WHITE}; }}
-    #mcp-left {{ position: absolute; left: 140px; top: 330px; width: 640px; }}
+    #mcp-left {{ position: absolute; left: 140px; top: 250px; width: 640px; }}
     #mcp-kicker {{ display: inline-block; background: {BLUE}; color: {WHITE}; font-size: 26px; font-weight: 600; padding: 8px 20px; border-radius: 30px; }}
     #mcp-title {{ margin-top: 30px; font-size: 76px; line-height: 1.06; font-weight: 700; color: {INK}; letter-spacing: -0.02em; }}
     #mcp-sub {{ margin-top: 30px; font-family: 'Atlassian Mono', monospace; font-size: 28px; color: {SUBTLE}; }}
@@ -291,7 +302,7 @@ def text_scenes():
         <div class="hood-chip" id="hood-chip1">Rust</div><div id="hood-arrow">→</div><div class="hood-chip" id="hood-chip2">WebAssembly</div>
         <div id="hood-core-s">Readiness rules and scoring</div>
       </div>
-      <div id="hood-foot" data-hold>No external servers. No data leaves your site.</div>""", f"""
+      <div id="hood-foot" data-hold>Runs on Atlassian. No external servers, no data leaves Atlassian.</div>""", f"""
     #hood-bg {{ position: absolute; inset: 0; background: {BLUE}; }}
     #hood-kicker {{ position: absolute; left: 150px; top: 110px; font-size: 34px; font-weight: 600; color: {LIGHT}; }}
     #hood-wires {{ position: absolute; inset: 0; width: 1920px; height: 1080px; }}
@@ -320,7 +331,7 @@ def text_scenes():
         <div id="end-words"><div id="end-name">{letters('end', 'Context Readiness')}</div><div id="end-for">for Jira</div></div>
       </div>
       <div id="end-tag">Build with context. Ship with confidence.</div>
-      <div id="end-foot"><img src="assets/brand/atlassian-mark.svg" alt="" /><span>Built on Atlassian Forge</span><i></i><span>On the Atlassian Marketplace</span></div>""", f"""
+      <div id="end-foot"><img src="assets/brand/atlassian-mark.svg" alt="" /><span>Built on Atlassian Forge</span><i></i><span>Runs on Atlassian</span></div>""", f"""
     #end-bg {{ position: absolute; inset: 0; background: {WHITE}; }}
     #end-lock {{ position: absolute; left: 0; right: 0; top: 300px; display: flex; align-items: center; justify-content: center; gap: 42px; }}
     #end-logo {{ width: 190px; height: 190px; overflow: visible; }}

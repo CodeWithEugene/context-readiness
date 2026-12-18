@@ -226,7 +226,7 @@ export async function recordDecision({ issueKey, decision, note, cloudId, reques
   const lines = [
     `${DECISION_PREFIX}, ${decision === 'ship' ? 'SHIP' : 'HOLD'}. Decided by ${by} at ${brief.score} of 100, ${VERDICT_WORDS[brief.verdict]}.`,
     open.length ? `Open gaps, ${open.map((g) => g.title).join('. ')}.` : 'No open gaps.',
-    waived.length ? `Accepted risks, ${waived.map((g) => `${g.title} (${g.waiver.reason}, ${g.waiver.by})`).join('. ')}.` : '',
+    waived.length ? `Accepted risks, ${waived.map((g) => `${g.title} (${g.waiver.reason.replace(/[.\s]+$/, '')}, ${g.waiver.by})`).join('. ')}.` : '',
     `Context, ${brief.signalsFound} of ${brief.signals.length} signals found, ${brief.evidence.length} evidence items, ${brief.source.graphObjects} from the Teamwork Graph.`,
     String(note || '').trim() ? `Note, ${String(note).trim().slice(0, 500)}` : '',
   ].filter(Boolean);

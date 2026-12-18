@@ -1,0 +1,32 @@
+// Close the blocker in the linked work table, answer the open question, refresh.
+import { setup, start, clickOn, moveTo, smoothScroll, typeText, sleep } from './rec.mjs';
+import { CLIPS, BLOCKER, openBrief, score } from './demo.mjs';
+export default async (page) => {
+  const cdp = await setup(page);
+  await openBrief(page);
+  await page.getByText('Linked work items').first().scrollIntoViewIfNeeded();
+  await page.mouse.move(900, 500); await page.mouse.wheel(0, -200); await page.waitForTimeout(2000);
+  const rec = await start(cdp, CLIPS + 'r4');
+  rec.mark('start'); await sleep(page, 1400);
+  await clickOn(page, page.locator('tr', { hasText: BLOCKER }).getByRole('button', { name: /Change status/ }), { ms: 900, label: 'status' });
+  await sleep(page, 900);
+  let done = page.getByRole('option', { name: /^Done/ });
+  if (!(await done.count())) done = page.getByRole('menuitem', { name: /^Done/ });
+  if (!(await done.count())) done = page.getByText('Done', { exact: true }).last();
+  await clickOn(page, done.first(), { ms: 600, label: 'done' });
+  rec.mark('blocker-done'); await sleep(page, 2200);
+  const reply = page.getByRole('button', { name: /^Reply/ }).filter({ visible: true }).first();
+  await clickOn(page, reply, { ms: 1200, label: 'reply' });
+  await sleep(page, 1200);
+  await typeText(page, 'Yes. The payments team signed off the rollback plan this morning.', 45);
+  rec.mark('typed'); await sleep(page, 600);
+  await clickOn(page, page.getByRole('button', { name: 'Send' }).filter({ visible: true }).first(), { ms: 800, label: 'send' });
+  await sleep(page, 2500); rec.mark('saved');
+  await clickOn(page, page.getByRole('button', { name: 'Refresh brief' }), { ms: 1300, label: 'refresh' });
+  await page.waitForFunction(() => /Ready to ship, with 1 minor gap left/.test(document.body.innerText), null, { timeout: 90000 });
+  rec.mark('score-up'); await sleep(page, 900);
+  await page.getByText('of 100').first().scrollIntoViewIfNeeded();
+  await moveTo(page, 760, 520, 600); await sleep(page, 4200);
+  await rec.stop();
+  console.log('score', await score(page));
+};

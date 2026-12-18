@@ -40,7 +40,7 @@ export async function getShipReadiness(payload, context) {
     topGaps: brief.gaps.filter((g) => !g.waiver).slice(0, 5).map(gapOut),
     contextSignals: `${brief.signalsFound} of ${brief.signals.length}`,
     evidenceCount: brief.evidence.length,
-    teamworkGraph: `${brief.source.graphObjects} of the context items came from the Teamwork Graph`,
+    evidenceFromTeamworkGraph: brief.source.graphObjects,
     lastDecision: brief.decision,
   };
 }

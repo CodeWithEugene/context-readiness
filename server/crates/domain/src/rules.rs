@@ -371,6 +371,11 @@ pub fn rule_thin_context(signals: &[Signal]) -> Vec<Gap> {
 }
 
 pub fn collect_gaps(s: &ContextSnapshot, signals: &[Signal]) -> Vec<Gap> {
+    // Done work has shipped, so its process gaps can no longer hold a release back.
+    // A failed deployment still can, because done work that did not deploy has not shipped.
+    if s.status_category.eq_ignore_ascii_case("done") {
+        return rule_deploy_failed(s);
+    }
     let mut gaps = Vec::new();
     gaps.extend(rule_no_owner(s));
     gaps.extend(rule_blocked_by_open(s));

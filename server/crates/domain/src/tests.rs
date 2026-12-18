@@ -263,6 +263,24 @@ fn overdue_and_overloaded_are_low_and_bounded() {
 }
 
 #[test]
+fn done_work_only_keeps_a_failed_deployment() {
+    let mut s = ContextSnapshot {
+        issue_key: "TD-1".into(),
+        status_category: "Done".into(),
+        ..Default::default()
+    };
+    let brief = compute_brief(&s);
+    assert_eq!(brief.gaps, vec![]);
+    assert_eq!(brief.verdict, Verdict::Ready);
+    s.deployments = vec![DeploymentEvidence {
+        id: "d1".into(),
+        state: "failed".into(),
+        ..Default::default()
+    }];
+    assert_eq!(codes(&compute_brief(&s)), vec!["DEPLOY_FAILED"]);
+}
+
+#[test]
 fn a_bare_work_item_is_flagged_as_thin_context() {
     let s = ContextSnapshot {
         issue_key: "TD-1".into(),
