@@ -35,8 +35,8 @@ Each gap has a `code`, a `severity`, a `title`, a `detail` sentence and the `pen
 
 ## Example flow
 
-1. The user asks, is PLAT-12 ready to ship.
-2. Call `getShipReadiness` with `{"issueKey": "PLAT-12"}`.
+1. The user asks, is PROJ-123 ready to ship.
+2. Call `getShipReadiness` with `{"issueKey": "PROJ-123"}`.
 3. Lead with the verdict and the score, then name the worst open gap.
 4. If the user says create the tasks, call `createGapTask` once per gap they approve.
 5. If the user says record it, call `recordShipDecision`.

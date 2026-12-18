@@ -27,6 +27,17 @@ MCP verified on the judge copy on December 18, through the Atlassian sign in ser
 
 The version 3 film is public at https://youtu.be/w2egH6rbx0s and on Devpost, with the new story and nine new gallery stills. The version 2 film is unlisted, not deleted.
 
+## Second judge review on December 18
+
+| Found | Fix |
+| --- | --- |
+| The Teamwork Graph started refusing the hierarchy kind filter with "In evaluation not implemented yet", so every brief lost its graph evidence | When the filter is refused the app asks for the hierarchy unfiltered and lets Jira supply the link kinds. Verified on PLAT-33515, 13 of 13 context items from the graph |
+| The graph also returns "Permission checks are temporarily unavailable" now and then | One retry after 600 ms, and the panel says the graph did not answer instead of claiming nothing is linked |
+| The Rovo starters named PLAT-12, which does not exist on a judge's site | Starters ask about "this work item" and "this project", and the actions fall back to the work item in the Rovo context. Verified, the agent answered for TD-2 without a key |
+| Devpost's second link pointed at the Marketplace listing, which is not public while in review | It now points at the testing instructions, and the tagline names the hidden blocker and the decision |
+
+Marketplace. Deleting the listing and listing again would cancel the review ticket and start the queue again, so the listing stays. Version 3.4.0, the current production build, was added to it on December 18 as a private version. It can only be made public once Atlassian approves the listing, ECOHELP-199119. The Marketplace bonus is not the one entered, so this does not affect judging.
+
 ## Status legend
 
 done, in progress, todo.

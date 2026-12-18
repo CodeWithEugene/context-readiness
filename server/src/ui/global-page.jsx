@@ -139,7 +139,7 @@ function Sources() {
         <Heading as="h3">Check the context sources</Heading>
         <Text>See what Jira and the Teamwork Graph return for one work item. Use it to confirm the graph scopes are granted on this site.</Text>
         <Inline space="space.100" alignBlock="end">
-          <Box xcss={narrow}><Textfield name="issueKey" placeholder="Work item key, for example PLAT-12" value={key} onChange={(e) => setKey(fieldValue(e))} /></Box>
+          <Box xcss={narrow}><Textfield name="issueKey" placeholder="Work item key, for example PROJ-123" value={key} onChange={(e) => setKey(fieldValue(e))} /></Box>
           <Button isDisabled={!key.trim()} isLoading={state.loading} onClick={run}>Check sources</Button>
         </Inline>
         {state.error && <SectionMessage appearance="error"><Text>{state.error}</Text></SectionMessage>}
@@ -147,7 +147,8 @@ function Sources() {
           <Stack space="space.100">
             <Signals signals={r.signals} />
             <Text>{`${r.issueKey} scores ${r.score}. ${r.objectsFound} context items found, ${r.graphObjects} of them from the Teamwork Graph, in ${r.durationMs} ms.`}</Text>
-            {r.graphObjects === 0 && <Text color="color.text.subtle">The graph returned nothing for this work item. Either nothing is linked to it yet, or an organization admin still has to grant the graph scopes under Atlassian Administration, Connected apps.</Text>}
+            {r.graphObjects === 0 && r.notes.length > 0 && <Text color="color.text.subtle">The Teamwork Graph returned errors for this work item, listed below. Messages that ask to retry are temporary on Atlassian's side, so check again in a minute.</Text>}
+            {r.graphObjects === 0 && r.notes.length === 0 && <Text color="color.text.subtle">The graph returned nothing for this work item. Either nothing is linked to it yet, or an organization admin still has to grant the graph scopes under Atlassian Administration, Connected apps.</Text>}
             {r.notes.length > 0 && <Text size="small" color="color.text.subtle">{`Source notes, ${r.notes.join(' | ').slice(0, 400)}`}</Text>}
           </Stack>
         )}
@@ -163,7 +164,7 @@ function Surfaces({ mcpEndpoint }) {
         <Heading as="h3">One brief, three places</Heading>
         <List type="unordered">
           <ListItem><Text><Strong>In Jira.</Strong> Open any work item. Context Readiness sits in the details on the right and shows the verdict before you open it.</Text></ListItem>
-          <ListItem><Text><Strong>In Rovo.</Strong> Pick the Context Readiness agent in Rovo Chat and ask, is PLAT-12 ready to ship, or, is the checkout release ready.</Text></ListItem>
+          <ListItem><Text><Strong>In Rovo.</Strong> Pick the Context Readiness agent in Rovo Chat, then ask whether a work item or a whole release is ready to ship.</Text></ListItem>
           <ListItem><Text><Strong>Over Atlassian MCP.</Strong> An admin turns the tools on under Atlassian Administration, Apps, Sites, this site, Connected apps, Context Readiness. Then any MCP client connects to {mcpEndpoint ? <Code>{mcpEndpoint}</Code> : 'the Atlassian MCP endpoint of this app'}.</Text></ListItem>
         </List>
       </Stack>

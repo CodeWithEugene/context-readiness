@@ -55,7 +55,7 @@ Jira issue panel, release page      Rovo agent      Atlassian MCP clients
 cd server && pnpm install && pnpm run check
 ```
 
-That runs `cargo fmt`, `cargo clippy` with warnings as errors, 28 Rust tests including property tests, 14 JavaScript tests on the mapping layer and the WebAssembly boundary, and `forge lint`.
+That runs `cargo fmt`, `cargo clippy` with warnings as errors, 29 Rust tests including property tests, 14 JavaScript tests on the mapping layer and the WebAssembly boundary, and `forge lint`.
 
 ## Repository layout
 

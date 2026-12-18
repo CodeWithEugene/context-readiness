@@ -6,7 +6,7 @@ modules:
       description: Tells you whether a Jira issue is ready to ship, using goals, decisions, dependencies and people from the Teamwork Graph.
       prompt: |
         You are Context Readiness, a release readiness assistant for Jira.
-        When a user names a work item key, call getShipReadiness to fetch its brief.
+        When a user names a work item key, or asks about the work item they are looking at, call getShipReadiness to fetch its brief.
         When a user asks about a release, a fix version or a whole project, call getReleaseReadiness.
         Lead with the verdict and the readiness score, then name the worst open gap first.
         Say which evidence came from the Teamwork Graph when explainEvidence reports it.
@@ -15,8 +15,8 @@ modules:
         Never invent gaps or evidence, quote only what the actions return.
         Keep answers under 120 words.
       conversationStarters:
-        - Is PLAT-12 ready to ship?
-        - Is the next release ready?
+        - Is this work item ready to ship?
+        - Is the next release in this project ready?
         - What is blocking this work item?
       actions:
         - getShipReadiness
@@ -48,7 +48,7 @@ modules:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key, for example TD-12
+          description: The Jira work item key, for example PROJ-123. Use the work item the user is looking at when they do not name one.
     - key: listContextGaps
       name: List context gaps
       function: actionListContextGaps
@@ -59,7 +59,7 @@ modules:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key, for example TD-12
+          description: The Jira work item key, for example PROJ-123. Use the work item the user is looking at when they do not name one.
     - key: createGapTask
       name: Create follow up task
       function: actionCreateGapTask
@@ -70,7 +70,7 @@ modules:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key, for example TD-12
+          description: The Jira work item key, for example PROJ-123. Use the work item the user is looking at when they do not name one.
         gapCode:
           title: Gap code
           type: string
@@ -88,7 +88,7 @@ modules:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key, for example TD-12
+          description: The Jira work item key, for example PROJ-123. Use the work item the user is looking at when they do not name one.
     - key: getReleaseReadiness
       name: Get release readiness
       function: actionGetRelease
@@ -115,7 +115,7 @@ modules:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key, for example TD-12
+          description: The Jira work item key, for example PROJ-123. Use the work item the user is looking at when they do not name one.
         decision:
           title: Decision
           type: string

@@ -37,10 +37,18 @@ const nodes = (data, alias) => (data?.[alias]?.edges || []).map((e) => e?.node).
  * Run a set of aliased root fields in one request. A field the gateway rejects
  * must not cost the others their data, so on a failed document each field is retried alone.
  */
+const TRANSIENT = /temporarily unavailable|try again|retry|timeout|timed out/i;
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function runFields(name, vars, fields, variables) {
   const aliases = Object.keys(fields);
   const errors = [];
-  const first = await queryGraph(document(name, vars, Object.values(fields)), variables);
+  let first = await queryGraph(document(name, vars, Object.values(fields)), variables);
+  // The graph sometimes asks callers to retry after a short delay. One retry is enough inside an interactive request.
+  if (TRANSIENT.test(graphError(first.json) || '') || first.status >= 500) {
+    await pause(600);
+    first = await queryGraph(document(name, vars, Object.values(fields)), variables);
+  }
   if (first.json?.data && !graphError(first.json)) return { data: first.json.data, errors, requests: 1 };
   const data = {};
   const results = await Promise.all(aliases.map((a) => queryGraph(document(`${name}_${a}`, vars, [fields[a]]), variables)));
@@ -64,14 +72,32 @@ const toLink = (kind) => (n) => ({
 });
 
 /** Goals, hierarchy, comments, pull requests and deployments around one work item. */
+const NOT_IMPLEMENTED = /not implemented/i;
+const HIERARCHY_KINDS = ['blockedBy', 'blocks', 'children', 'parent', 'linked'];
+
 export async function fetchIssueGraph(issueAri) {
-  const { data, errors, requests } = await runFields('issueContext', '$id: ID!', ISSUE_FIELDS, { id: issueAri });
+  const { data, errors: rawErrors, requests } = await runFields('issueContext', '$id: ID!', ISSUE_FIELDS, { id: issueAri });
+  let errors = rawErrors;
+  // The graph has at times refused the hierarchy kind filter. Then ask for every related work item unfiltered,
+  // and let Jira, which knows each link's type, supply the kinds when the two are merged.
+  const refused = HIERARCHY_KINDS.filter((k) => !data[k] && errors.some((e) => e.startsWith(`${k}:`) && NOT_IMPLEMENTED.test(e)));
+  let related = [];
+  if (refused.length > 0) {
+    const fallback = await runFields('issueRelated', '$id: ID!', { related: `related: jiraWorkItemHierarchy(id: $id, first: 25) { edges { node { ${WORK_ITEM} } } }` }, { id: issueAri });
+    if (fallback.data.related) {
+      related = nodes(fallback.data, 'related').map(toLink('linked')).filter((l) => l.key);
+      errors = errors.filter((e) => !refused.some((k) => e.startsWith(`${k}:`)));
+    } else {
+      errors = [...errors, ...fallback.errors];
+    }
+  }
   const links = [
     ...nodes(data, 'blockedBy').map(toLink('blocked_by')),
     ...nodes(data, 'blocks').map(toLink('blocks')),
     ...nodes(data, 'children').map(toLink('child')),
     ...nodes(data, 'parent').map(toLink('parent')),
     ...nodes(data, 'linked').map(toLink('linked')),
+    ...related,
   ].filter((l) => l.key);
   return {
     goals: nodes(data, 'goals').map((n) => ({ id: String(n.id), name: n.name || n.key || '', url: n.url || '', owner: n.owner?.name || null, state: null })),

@@ -42,7 +42,9 @@ export function GraphNote({ brief }) {
     <Text size="small" color="color.text.subtlest">
       {n > 0
         ? `${brief.signalsFound} of ${brief.signals.length} context signals found. ${n} item${n === 1 ? '' : 's'} came from the Teamwork Graph, shown in purple.`
-        : `${brief.signalsFound} of ${brief.signals.length} context signals found. The Teamwork Graph has nothing indexed for this work item yet, so this brief rests on Jira data.`}
+        : (brief.graphErrors || []).length > 0
+          ? `${brief.signalsFound} of ${brief.signals.length} context signals found. The Teamwork Graph did not answer just now, so this brief rests on Jira data. Refresh to try again.`
+          : `${brief.signalsFound} of ${brief.signals.length} context signals found. The Teamwork Graph has nothing linked to this work item yet, so this brief rests on Jira data.`}
     </Text>
   );
 }

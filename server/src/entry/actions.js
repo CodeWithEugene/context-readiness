@@ -5,7 +5,12 @@ import { invocation, cleanKey, log, ISSUE_KEY, PROJECT_KEY, GAP_CODE } from './s
 // Rovo passes action inputs at the top level of the first argument, with the site in payload.context.
 const input = (payload, name) => {
   const value = [payload?.[name], payload?.payload?.[name], payload?.inputs?.[name]].find((c) => typeof c === 'string' && c.trim());
-  return String(value || '').trim();
+  if (value) return String(value).trim();
+  // Asked from a work item in Rovo, the context names it even when the agent did not.
+  const jira = payload?.context?.jira;
+  if (name === 'issueKey' && typeof jira?.issueKey === 'string') return jira.issueKey;
+  if (name === 'projectKey' && typeof jira?.projectKey === 'string') return jira.projectKey;
+  return '';
 };
 const site = (payload, context) => invocation(payload?.context, context, payload);
 const invalid = (detail) => ({ error: 'INVALID_INPUT', detail });
