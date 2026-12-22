@@ -20,13 +20,18 @@ Everything that made the Context Readiness demo film, so it can be rebuilt or re
 
 | Clip | Shows |
 | --- | --- |
-| `c1` | Open the panel from app actions, the brief loads at 0 of 100, the gaps and their evidence |
-| `c2` | Create a follow up task, then click again and the same task is reused |
-| `c3` | Mark the blocker and the follow up Done in the linked work table, refresh, the score rises to 55 |
-| `c3b` | Reply to the open question in the issue, refresh, the score rises to 60 with one gap left |
-| `c4` | Pick the Context Readiness agent in Rovo and ask what is still missing |
+| `r1` | The Checkout v2 release checked, 15, Start here, the blocker chain |
+| `r2` | The brief on the rollout, the hidden blocker with its graph evidence, the goal that is off track, the path to ready |
+| `r4` | The blocker set to Done and the open question answered, the brief climbs to 90 |
+| `r5` | Record ship, and the decision is being watched |
+| `g1` | Somebody reopens the blocker on its own page |
+| `g2` | The brief says the ship decision no longer holds, and why |
+| `g3` | The comment by the app that mentions the person who decided |
+| `r6` | The Context Readiness agent in Rovo, asked what to fix first and whether the decision still holds |
 
-The demo data is issue PLAT-33512 (Checkout v2 rollout), blocked by PLAT-33513, with the follow up PLAT-33514.
+Record them in that order. `capture/reset.py start` puts the demo data back, and `reset.py hidden` closes the hidden blocker off camera between `r2` and `r4`. Wait for the alert comment between `g1` and `g2`.
+
+The demo data is the Checkout v2 release in PLAT, with PLAT-33515 (the rollout), blocked by PLAT-33516, which is blocked by PLAT-33517, a work item outside the release.
 
 ## How the film is built
 
@@ -43,9 +48,9 @@ The demo data is issue PLAT-33512 (Checkout v2 rollout), blocked by PLAT-33513, 
 Use the notebook "Codegeist 2026 Context Readiness film". The account runs two sandboxes at a time, a sandbox stops when no tab holds its session page, and a sandbox lasts about 30 minutes, so upload, render and mix in one sitting. Clips are encoded on the Mac with `h264_videotoolbox` before upload.
 
 
-The render runs on a molab sandbox (20 cores, an RTX PRO 6000) rather than the Mac. Upload the project with the molab file API, then run the render as root with `HOME=/root` and `HYPERFRAMES_CACHE_DIR=/root/hfx`, because HyperFrames refuses a cache folder owned by another user.
+The render runs on a molab sandbox (20 cores, an RTX PRO 6000) rather than the Mac. Keep the molab page open in one tab and drive the session from a second, because leaving the molab page stops the sandbox. The file API refuses uploads over about 100 MB, so split larger clips. Upload the project with the molab file API, then run the render as root with `HOME=/root` and `HYPERFRAMES_CACHE_DIR=/root/hfx`, because HyperFrames refuses a cache folder owned by another user.
 
 ```bash
-npx -y hyperframes@0.9.72 render --resolution landscape-4k --crf 12 --fps 30 --workers auto -o renders/cr-4k-final.mp4
-bash mux.sh film/renders/cr-4k-final.mp4 out/bed3.wav film/renders/Context-Readiness-Demo-4K.mp4
+pnpm dlx hyperframes@0.9.72 render --resolution landscape-4k --crf 12 --fps 30 --workers auto -o renders/cr4-4k.mp4
+bash mux.sh film/renders/cr4-4k.mp4 out/bed3-v3.wav film/renders/Context-Readiness-Demo-v4-4K.mp4
 ```

@@ -1,11 +1,11 @@
 Release day. The checkout rollout is scheduled. But is it really ready to ship?
-Context Readiness answers that for the whole release. Pick the fix version, and every work item is checked against the goals, people, dependencies and conversations around it. Two of these five are blocking the release.
-Open the worst one. Twenty five out of a hundred. A blocker is open, and nobody owns it. And here is the one nobody saw. A blocker of the blocker, two steps away. It is not linked to this work item at all. The Teamwork Graph found it.
-Every gap ends in a decision. Turn it into a linked task with one click. Click again, and it reuses the same task, so there are never duplicates.
-Now the team does the work. The blockers are closed, and the open question gets its answer. Refresh, and the brief climbs to ninety five.
-Some gaps you choose to live with. Accept the risk, give a reason, and your name goes on it. One hundred. Ready to ship.
-Then put the call on the record. The score, the open gaps and the accepted risks are posted on the work item, ready for the next audit.
-Prefer to ask? The Context Readiness agent in Rovo reads the same brief, for one work item or the whole release.
-And through Atlassian MCP, any agent your team already uses can call the same six tools.
-Under the hood, it is pure Forge. The rules are Rust, compiled to WebAssembly, running inside the Forge function. No external servers, and no data leaves Atlassian.
+Context Readiness answers that for the whole release. Pick the fix version. Not ready. And it names the one thing to fix first. A payments certificate that holds up three of the four work items, and is not even in this release.
+Open the rollout. A blocker is open, and nobody owns it. Behind it sits a hidden one, two steps away. The purple tag means that came from the Teamwork Graph. Even the goal this work serves is off track. And the path to ready shows what each fix is worth.
+So the team works down the chain. The blockers close, the open question gets its answer, and the brief climbs to ninety. Ready to ship.
+Now put the call on the record. The score and the open gaps are posted on the work item, under your name. And from this moment, the decision is watched.
+Because things change after the meeting. Somebody reopens a blocker, and nobody tells you.
+Context Readiness does. The decision no longer holds, and the person who made it is mentioned on the work item, with the reason.
+Ask the Context Readiness agent in Rovo what to fix first, and it answers from the same brief.
+And through Atlassian MCP, any agent your team already uses can call the same seven tools.
+Under the hood, it is pure Forge. The rules are Rust, compiled to WebAssembly, running inside the Forge function. No external servers. It runs on Atlassian.
 Context Readiness for Jira. Build with context. Ship with confidence.

@@ -53,13 +53,14 @@ Verified by hand on the judge copy, version 2.13.0, on December 22.
 
 - Release page, PLAT and Checkout v2. Start here names PLAT-33517, outside the release, holding up 3 of 4. 2.5 seconds.
 - Watched decision. Ship recorded, PLAT-33516 reopened, one comment by the app mentioning the decider after about 3 seconds. A second blocker reopened, a second comment that names both.
+- Sample release in the Mobile Program project, which had never seen the app. Five work items, Start here names Rotate payment gateway credentials, holding up 3 of 5, as the judge guide says.
 - Goal that is off track, linked through the Goals field. Shown as a gap with graph evidence.
 - Rovo agent, asked what to fix first and whether the decision still holds. Correct on both.
 - Atlassian MCP, seven tools listed, `getShipPlan` in 3.8 seconds, `getShipReadiness` in 3.0 seconds with `decisionHolds` false, and an unknown key returns `ISSUE_NOT_FOUND`.
 
 Not verified on live data, because the demo site has no connected code host. Pull requests and deployments. They are covered by unit tests with hand written data only.
 
-Both apps run this code. The Marketplace app is at 3.8.0 in production.
+Both apps run this code. The Marketplace app is at 3.10.0 in production.
 
 ## Status legend
 
@@ -83,7 +84,7 @@ done, in progress, todo.
 
 ## Demo video checklist
 
-- Under 5 minutes, target around 3 minutes 30.
+- Under 5 minutes. Version 4 is 2 minutes 8 seconds.
 - Public on YouTube.
 - Shows the real app working in Jira.
 - Calls out Forge, the Teamwork Graph, the Rovo agent, the MCP tools and the Marketplace.
@@ -93,17 +94,13 @@ done, in progress, todo.
 
 See `docs/testing-instructions.md`, written for judges.
 
-## Draft description
+## Description
 
-Context Readiness tells a release manager whether a Jira issue is ready to ship. It reads the goals, people, decisions, dependencies and comments connected to the issue from the Atlassian Teamwork Graph and Jira, then returns a Ship Readiness Brief with a confidence score, the evidence behind it, the gaps that block shipping, and one click actions to close each gap.
-
-It runs on Atlassian Forge. The readiness rules and scoring are written in Rust, compiled to WebAssembly and run inside the Forge function, with no external hosting and no Forge LLM calls. The same brief is available three ways, in the Jira issue panel, through a Rovo agent that can be mentioned in Rovo Chat, and as Atlassian MCP tools that external agents can call. Gaps become linked Jira tasks idempotently.
-
-Category, Apps for Software Teams. Bonus prize, Best apps with Teamwork Graph integration.
+The text on Devpost is `docs/devpost-story.md`, and the judges only answers are `docs/devpost-additional-info.md`.
 
 ## How it meets the main technology requirement
 
-The app is a Forge app. It is deployed on Forge, uses Forge modules `jira:issuePanel`, `jira:globalPage`, `rovo:agent`, `action` and `rovo:mcp`, and calls the Atlassian Teamwork Graph API and the Jira REST API through Forge. It integrates the Teamwork Graph and Rovo, and exposes tools through the Atlassian MCP server.
+The app is a Forge app. It is deployed on Forge, uses Forge modules `jira:issueContext`, `jira:issuePanel`, `jira:globalPage`, `trigger`, `rovo:agent`, `action` and `rovo:mcp`, and calls the Atlassian Teamwork Graph API and the Jira REST API through Forge. It integrates the Teamwork Graph and Rovo, and exposes tools through the Atlassian MCP server.
 
 
 ## Production installation link

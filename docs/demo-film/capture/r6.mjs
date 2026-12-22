@@ -19,9 +19,9 @@ export default async (page) => {
   await clickOn(page, page.getByText('Context Readiness', { exact: true }).filter({ visible: true }).last(), { ms: 700, label: 'pick-agent' });
   rec.mark('agent'); await sleep(page, 1800);
   await clickOn(page, page.locator('[contenteditable=true]').filter({ visible: true }).last(), { ms: 800, label: 'chat-box', dx: 0.2 });
-  await typeText(page, 'Is the Checkout v2 release in PLAT ready to ship?', 45);
+  await typeText(page, 'What should we fix first in Checkout v2 in PLAT, and does the ship decision on PLAT-33515 still hold?', 45);
   await page.keyboard.press('Enter'); rec.mark('asked');
-  await page.waitForFunction(() => /work items|accepted risk/i.test(document.body.innerText.slice(-2500)) && /Checkout v2/.test(document.body.innerText.slice(-2500)), null, { timeout: 150000 }).catch(() => {});
+  await page.waitForFunction(() => /no longer holds|does not hold|broken/i.test(document.body.innerText.slice(-2500)) && /PLAT-33516/.test(document.body.innerText.slice(-2500)), null, { timeout: 150000 }).catch(() => {});
   await page.waitForTimeout(9000);
   rec.mark('answered'); await sleep(page, 3500);
   await rec.stop();

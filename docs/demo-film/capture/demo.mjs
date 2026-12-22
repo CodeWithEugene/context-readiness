@@ -7,7 +7,8 @@ export const CLIPS = process.env.HOME + '/Tools/capture/cr-demo/clips/';
 
 /** Open the work item and make sure the brief panel is on the page, off camera. */
 export async function openBrief(page) {
-  await page.goto(`${SITE}/browse/${MAIN}`); await page.waitForTimeout(8000);
+  await page.goto(`${SITE}/browse/${MAIN}`); await page.waitForTimeout(4000);
+  await page.getByText('of 100').first().waitFor({ timeout: 30000 }).catch(() => {});
   if (!(await page.getByText('of 100').count())) {
     await page.getByRole('button', { name: /View app actions|Add apps/ }).first().click(); await page.waitForTimeout(1500);
     await page.getByText('Context Readiness', { exact: true }).last().click();

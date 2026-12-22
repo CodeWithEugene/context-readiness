@@ -18,12 +18,16 @@ export default async (page) => {
   rec.mark('panel-open');
   await page.getByText('of 100').first().waitFor({ timeout: 60000 });
   rec.mark('brief'); await sleep(page, 3000);
-  await moveTo(page, 820, 640, 900);
-  await smoothScroll(page, 330, 1500); rec.mark('gaps'); await sleep(page, 3200);
-  await clickOn(page, page.getByRole('button', { name: 'Evidence', exact: true }).nth(1), { ms: 1000, label: 'evidence' });
-  rec.mark('evidence'); await sleep(page, 5200);
-  await moveTo(page, 860, 700, 700);
-  await smoothScroll(page, 520, 1800); rec.mark('context'); await sleep(page, 4200);
+  await moveTo(page, 820, 640, 700);
+  // The gaps, then every evidence item, all from the graph.
+  await smoothScroll(page, 560, 1700); rec.mark('gaps'); await sleep(page, 4200);
+  await clickOn(page, page.getByRole('button', { name: 'Evidence', exact: true }).nth(1), { ms: 900, label: 'evidence' });
+  rec.mark('evidence'); await sleep(page, 4200);
+  const goal = page.getByText('The linked goal is in trouble').first();
+  const g = await goal.boundingBox();
+  await smoothScroll(page, Math.round(g.y - 480), 1500); rec.mark('goal'); await sleep(page, 3200);
+  const top = await page.getByText('Path to ready').first().boundingBox();
+  await smoothScroll(page, Math.round(top.y - 420), 1800); rec.mark('path'); await sleep(page, 5500);
   await rec.stop();
   console.log('score', await score(page));
 };
