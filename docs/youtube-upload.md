@@ -1,16 +1,16 @@
 # YouTube upload kit
 
-Everything needed to publish the Context Readiness demo video.
+Everything used to publish the Context Readiness demo video, https://youtu.be/iuEumHw5zd0.
 
 ## File to upload
 
-`~/Tools/OpenMontage/projects/context-readiness-demo/film/renders/Context-Readiness-Demo-v3-4K.mp4`
+`~/Tools/OpenMontage/projects/context-readiness-demo/film/renders/Context-Readiness-Demo-v4-4K.mp4`
 
-Version 3, 2 minutes 38 seconds, 3840 by 2160, 30 fps, H.264 with AAC audio, mastered to minus 14 LUFS. A real product demo recorded on the dev site. How it was made is in `docs/demo-film/README.md`.
+Version 4, 2 minutes 8 seconds, 3840 by 2160, 30 fps, H.264 with AAC audio, mastered to minus 14 LUFS. A real product demo recorded on the dev site. How it was made is in `docs/demo-film/README.md`.
 
 ## Thumbnail
 
-`~/Tools/OpenMontage/projects/context-readiness-demo/thumb/youtube-thumbnail.png`
+`~/Tools/OpenMontage/projects/context-readiness-demo/thumb/youtube-thumbnail-v4.png`
 
 1280 by 720, solid Atlassian blue, the logo, the line "Is it really ready to ship?" and a real frame of the brief at 0 of 100.
 
@@ -36,32 +36,29 @@ Paste the block between the lines.
 
 Context Readiness answers one question for a Jira work item or a whole release. Is it really ready to ship?
 
-It reads the goals, people, dependencies, conversations, pull requests and deployments around the work from the Atlassian Teamwork Graph and Jira. It returns a verdict and a score out of 100, finds the blocker of a blocker that the work item page never shows, and turns every gap into a linked task or an accepted risk. The ship or hold decision is recorded on the work item. The same brief is in Jira, in a Rovo agent and over Atlassian MCP.
+It follows the chain of blockers through the Atlassian Teamwork Graph and names the one work item to fix first, even when it is not in the release. It shows the path to ready, with the score after each fix. When you record a ship decision it keeps watching, and it mentions you on the work item if the decision stops holding. The same brief is in Jira, in a Rovo agent and over Atlassian MCP.
 
 Built for Codegeist 2026, Build with context. Ship with confidence.
 
 Chapters
 
-0:00 Context Readiness
-0:04 Release day. Is it really ready to ship?
-0:10 Release readiness for a whole fix version
-0:28 The brief on a work item, and the hidden blocker
-0:51 Turn a gap into a linked task, exactly once
-1:05 Close the gaps, readiness climbs to 95
-1:20 Accept a risk, ready at 100, record the call
-1:37 The decision on the record
-1:45 Ask the Context Readiness agent in Rovo
-2:04 Atlassian MCP, a real tool call
-2:14 Under the hood, Forge with Rust compiled to WebAssembly
-2:28 End
+0:00 Release day. Is it really ready to ship?
+0:10 The whole release, and the one thing to fix first
+0:27 The brief, the hidden blocker and the path to ready
+0:47 Close the gaps, readiness climbs to 90
+0:58 Record the call, and it is watched
+1:09 A blocker reopens, and you are told why
+1:25 Ask the Context Readiness agent in Rovo
+1:38 Atlassian MCP, a real tool call
+1:48 Under the hood, Forge with Rust compiled to WebAssembly
 
 How it is built
 
-- Atlassian Forge, Runs on Atlassian. No external servers, no egress and no Forge LLM calls.
-- Teamwork Graph API for goals, hierarchy, comments, pull requests, deployments and the blockers of each blocker.
-- Readiness rules and scoring in Rust, compiled to WebAssembly inside the Forge function.
-- Rovo agent, six action modules and the rovo:mcp module for Atlassian MCP tools.
-- Every call runs as the signed in user. Writes are idempotent.
+- Atlassian Forge, eligible for Runs on Atlassian. No external servers, no egress and no Forge LLM calls.
+- Teamwork Graph API for goals, hierarchy, comments, pull requests, deployments and every step of the blocker chain.
+- Seventeen rules, the score and the ship plan in Rust, compiled to WebAssembly inside the Forge function.
+- Rovo agent, seven action modules and the rovo:mcp module for Atlassian MCP tools.
+- Each brief runs as the signed in user. The watch on a decision runs as the app and never names work in another project.
 
 Code, https://github.com/CodeWithEugene/context-readiness
 Devpost, https://devpost.com/software/context-readiness-for-jira
@@ -100,24 +97,11 @@ YouTube asks whether the content is altered or synthetic. The narration is a syn
 
 ## Chapters
 
-Paste into the description if YouTube does not auto detect them. The first chapter must be 0:00.
-
-```text
-0:00 Context Readiness
-0:04 The question
-0:10 The readiness brief
-0:39 Gaps into linked work
-0:50 Close the gaps
-1:02 Answer in the issue
-1:15 Rovo agent
-1:37 Atlassian MCP
-1:47 Under the hood
-2:01 End
-```
+They are in the description above. Each one is at least ten seconds long, because YouTube ignores the whole list otherwise.
 
 ## After upload
 
-1. Set the thumbnail to `youtube-thumbnail.png`.
+1. Set the thumbnail to `youtube-thumbnail-v4.png`.
 2. Copy the public watch link.
 3. Paste it into Devpost as the demo video.
 4. Confirm the video plays while logged out.

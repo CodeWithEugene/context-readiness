@@ -9,5 +9,5 @@
 - [x] T007 `getShipPlan` and decision fields for Rovo and MCP. AC-12
 - [x] T008 Panel and release page
 - [x] T009 Sample release holds more of the release
-- [ ] T010 Deploy, verify each acceptance criterion on the dev site
-- [ ] T011 Docs, skill file, judge instructions, film, Devpost
+- [x] T010 Deploy, verify on the dev site. AC-02, AC-04 to AC-07, AC-10 and AC-11 rest on automated tests
+- [x] T011 Docs, skill file, judge instructions, film, Devpost
