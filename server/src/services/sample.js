@@ -5,7 +5,8 @@ export const SAMPLE_LABEL = 'context-readiness-sample';
 /**
  * Create a small, realistic release in a project so a fresh site shows value in one click.
  * The main work item is blocked by a fix nobody owns, which is itself blocked by a task
- * that only shows up one hop away. Running it again returns the same work items.
+ * that only shows up one hop away. The feature flag waits on the rollout, so that hidden task
+ * holds up three of the five. Running it again returns the same work items.
  */
 export async function seedSample({ projectKey }) {
   const existing = await jira.search(`project = "${projectKey}" AND labels = "${SAMPLE_LABEL}" ORDER BY created ASC`, { maxResults: 10 });
@@ -25,6 +26,7 @@ export async function seedSample({ projectKey }) {
   await Promise.all([
     jira.linkIssues(blocker.key, main.key, true),
     jira.linkIssues(hidden.key, blocker.key, true),
+    jira.linkIssues(main.key, flag.key, true),
     jira.linkIssues(main.key, notes.key),
     jira.addComment(main.key, 'Do we have a rollback plan if the payment gateway rejects the new flow?'),
   ]);

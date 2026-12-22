@@ -19,6 +19,7 @@ fn link(key: &str, kind: &str, done: bool, assignee: Option<&str>) -> IssueLink 
         },
         assignee: assignee.map(Into::into),
         via: None,
+        depth: 1,
         source: "jira".into(),
     }
 }
@@ -400,19 +401,26 @@ fn release_is_as_ready_as_its_weakest_item() {
     blocked.issue_key = "TD-50".into();
     blocked.links = vec![link("TD-13", "blocked_by", false, None)];
     let blocked = compute_brief(&blocked);
-    let all = summarise_release(&[ready.clone(), blocked]);
+    let all = summarise_release(&[ready.clone(), blocked], false);
     assert_eq!((all.total, all.ready, all.not_ready), (2, 1, 1));
     assert_eq!(all.verdict, Verdict::NotReady);
     assert_eq!(all.score, 60);
     assert_eq!(all.order, vec!["TD-50", "TD-12"]);
     assert_eq!(
-        summarise_release(&[ready]).headline,
+        summarise_release(std::slice::from_ref(&ready), false).headline,
         "Ready to ship. All 1 work items are ready."
     );
     assert_eq!(
-        summarise_release(&[]).headline,
+        summarise_release(&[], false).headline,
         "No work items in this release."
     );
+}
+
+#[test]
+fn a_release_that_was_only_partly_checked_is_never_ready() {
+    let partial = summarise_release(&[compute_brief(&healthy())], true);
+    assert_eq!(partial.verdict, Verdict::Almost);
+    assert!(partial.headline.contains("not checked"));
 }
 
 #[test]
@@ -443,7 +451,7 @@ fn arb_link() -> impl Strategy<Value = IssueLink> {
         })
 }
 
-fn arb_snapshot() -> impl Strategy<Value = ContextSnapshot> {
+pub(super) fn arb_snapshot() -> impl Strategy<Value = ContextSnapshot> {
     (
         prop::option::of("[ a-z]{0,6}"),
         prop::collection::vec(arb_link(), 0..6),

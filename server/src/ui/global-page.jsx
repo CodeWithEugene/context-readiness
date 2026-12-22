@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
   Text, Heading, Stack, Inline, Box, Button, Spinner, SectionMessage, Link, Strong,
-  Textfield, Select, DynamicTable, List, ListItem, Code, xcss,
+  Textfield, Select, DynamicTable, List, ListItem, Code, Lozenge, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { VerdictLozenge, Signals, errorText, fieldValue } from './shared.jsx';
+import { Chain, Circles, StartHere, VerdictLozenge, Signals, errorText, fieldValue } from './shared.jsx';
 
 const card = xcss({ borderWidth: 'border.width', borderStyle: 'solid', borderColor: 'color.border', borderRadius: 'border.radius', padding: 'space.200' });
 const narrow = xcss({ width: '280px' });
@@ -24,7 +24,7 @@ function ReleaseTable({ release }) {
       { key: 'k', content: <Link href={`/browse/${b.issueKey}`} openNewTab>{b.issueKey}</Link> },
       { key: 's', content: b.summary },
       { key: 'r', content: `${b.score}` },
-      { key: 'v', content: <VerdictLozenge verdict={b.verdict} /> },
+      { key: 'v', content: <Inline space="space.050" shouldWrap><VerdictLozenge verdict={b.verdict} />{b.decisionCheck?.holds === false && <Lozenge appearance="removed">Ship decision broken</Lozenge>}</Inline> },
       { key: 'g', content: b.gaps.find((g) => !g.waiver)?.title || (b.waivedGaps ? `${b.waivedGaps} accepted risk${b.waivedGaps === 1 ? '' : 's'}` : 'None') },
     ],
   }));
@@ -40,8 +40,12 @@ function ReleaseTable({ release }) {
         <Text><Strong>{s.headline}</Strong></Text>
       </Inline>
       <Text color="color.text.subtle">{`${s.total} work items, ${s.ready} ready, ${s.almost} almost, ${s.notReady} not ready. ${s.openGaps} open gaps, ${s.waivedGaps} accepted risks. A release is as ready as its weakest work item.`}</Text>
-      {release.truncated && <Text size="small" color="color.text.subtle">Showing the first 20 work items of this release.</Text>}
+      {release.truncated && <Text size="small" color="color.text.subtle">This release has more than 40 open work items. The oldest 40 were checked, so pick one fix version for a full answer.</Text>}
       {release.failed.length > 0 && <Text size="small" color="color.text.subtle">{`${release.failed.length} work items could not be read.`}</Text>}
+      <StartHere plan={release.plan} />
+      <Circles plan={release.plan} />
+      <Chain plan={release.plan} />
+      <Heading as="h4">Every work item, worst first</Heading>
       <DynamicTable head={head} rows={rows} emptyView="No work items carry this fix version yet." />
     </Stack>
   );
@@ -80,7 +84,7 @@ function Release({ projects, project, setProject, seeded }) {
     <Box xcss={card}>
       <Stack space="space.150">
         <Heading as="h3">Release readiness</Heading>
-        <Text>Pick a project and a fix version to see whether the whole release is ready, worst work item first.</Text>
+        <Text>Pick a project and a fix version to see whether the whole release is ready, and the one thing to fix first.</Text>
         <Inline space="space.100" alignBlock="end" shouldWrap>
           <Box xcss={narrow}><Select inputId="project" placeholder="Project" options={projects} value={project} onChange={setProject} /></Box>
           <Box xcss={narrow}><Select inputId="version" placeholder="Fix version" options={[ALL, ...versions]} value={version} onChange={setVersion} isDisabled={!project} /></Box>
@@ -108,7 +112,7 @@ function Sample({ project, seeded, setSeeded }) {
     <Box xcss={card}>
       <Stack space="space.150">
         <Heading as="h3">New here? Try a sample release</Heading>
-        <Text>One click creates five work items in the project picked above. A rollout blocked by a fix nobody owns, a hidden blocker one step further out, an open question and no linked goal. Running it twice never creates duplicates.</Text>
+        <Text>One click creates five work items in the project picked above. A rollout blocked by a fix nobody owns, a hidden blocker one step further out that holds up three of the five, an open question and no linked goal. Running it twice never creates duplicates.</Text>
         <Inline><Button isDisabled={!project} isLoading={state.loading} onClick={seed}>{project ? `Create the sample release in ${project.value}` : 'Pick a project first'}</Button></Inline>
         {state.error && <SectionMessage appearance="error"><Text>{state.error}</Text></SectionMessage>}
         {seeded && (
@@ -164,7 +168,7 @@ function Surfaces({ mcpEndpoint }) {
         <Heading as="h3">One brief, three places</Heading>
         <List type="unordered">
           <ListItem><Text><Strong>In Jira.</Strong> Open any work item. Context Readiness sits in the details on the right and shows the verdict before you open it.</Text></ListItem>
-          <ListItem><Text><Strong>In Rovo.</Strong> Pick the Context Readiness agent in Rovo Chat, then ask whether a work item or a whole release is ready to ship.</Text></ListItem>
+          <ListItem><Text><Strong>In Rovo.</Strong> Pick the Context Readiness agent in Rovo Chat, then ask whether a release is ready to ship, or what to fix first.</Text></ListItem>
           <ListItem><Text><Strong>Over Atlassian MCP.</Strong> An admin turns the tools on under Atlassian Administration, Apps, Sites, this site, Connected apps, Context Readiness. Then any MCP client connects to {mcpEndpoint ? <Code>{mcpEndpoint}</Code> : 'the Atlassian MCP endpoint of this app'}.</Text></ListItem>
         </List>
       </Stack>

@@ -3,9 +3,10 @@ import { readiness, getReleaseReadiness, createGapTaskOnce, recordDecision } fro
 import { invocation, cleanKey, log, ISSUE_KEY, PROJECT_KEY, GAP_CODE } from './shared.js';
 
 // Rovo passes action inputs at the top level of the first argument, with the site in payload.context.
+const given = (payload, name) => String([payload?.[name], payload?.payload?.[name], payload?.inputs?.[name]].find((c) => typeof c === 'string' && c.trim()) || '').trim();
 const input = (payload, name) => {
-  const value = [payload?.[name], payload?.payload?.[name], payload?.inputs?.[name]].find((c) => typeof c === 'string' && c.trim());
-  if (value) return String(value).trim();
+  const value = given(payload, name);
+  if (value) return value;
   // Asked from a work item in Rovo, the context names it even when the agent did not.
   const jira = payload?.context?.jira;
   if (name === 'issueKey' && typeof jira?.issueKey === 'string') return jira.issueKey;
@@ -16,6 +17,24 @@ const site = (payload, context) => invocation(payload?.context, context, payload
 const invalid = (detail) => ({ error: 'INVALID_INPUT', detail });
 
 const gapOut = (g) => ({ id: g.id, code: g.code, severity: g.severity, title: g.title, detail: g.detail, suggestedAction: g.suggestedAction, penalty: g.penalty, acceptedRisk: g.waiver ? { by: g.waiver.by, reason: g.waiver.reason } : null, evidenceIds: g.evidenceIds });
+
+const personOut = (name) => name || 'nobody';
+const planOut = (plan) => ({
+  headline: plan.headline,
+  firstMove: plan.firstMove && {
+    issueKey: plan.firstMove.key,
+    summary: plan.firstMove.summary,
+    status: plan.firstMove.statusName,
+    owner: personOut(plan.firstMove.assignee),
+    holdsUp: plan.firstMove.holds,
+    outsideTheRelease: plan.targets > 1 && plan.firstMove.outside,
+    provenByTeamworkGraph: plan.firstMove.fromGraph,
+  },
+  steps: plan.steps.map((s) => ({ step: s.step, workItems: s.items.map((i) => ({ issueKey: i.key, summary: i.summary, owner: personOut(i.assignee), waitsOn: i.waitsOn })) })),
+  circularWaits: plan.cycles,
+  chainCutShort: plan.truncated,
+});
+const pathOut = (path) => path.map((m, i) => ({ move: i + 1, action: m.action, issueKey: m.subject, readinessAfter: m.scoreAfter, verdictAfter: m.verdictAfter }));
 
 async function briefFor(payload, context, tool) {
   const issueKey = cleanKey(input(payload, 'issueKey'));
@@ -45,8 +64,12 @@ export async function getShipReadiness(payload, context) {
     topGaps: brief.gaps.filter((g) => !g.waiver).slice(0, 5).map(gapOut),
     contextSignals: `${brief.signalsFound} of ${brief.signals.length}`,
     evidenceCount: brief.evidence.length,
-    evidenceFromTeamworkGraph: brief.source.graphObjects,
+    evidenceFromTeamworkGraph: brief.evidence.filter((e) => e.fromGraph).length,
     lastDecision: brief.decision,
+    // Null when nothing was decided, the decision was to hold, or it predates this check.
+    decisionHolds: brief.decisionCheck ? brief.decisionCheck.holds : null,
+    decisionBrokenBy: (brief.decisionCheck?.brokenBy || []).map((b) => b.detail),
+    firstMove: brief.plan.firstMove?.key || null,
   };
 }
 
@@ -66,24 +89,43 @@ export async function explainEvidence(payload, context) {
   };
 }
 
-export async function getReleaseReadinessAction(payload, context) {
+async function releaseFor(payload, context, tool) {
   const projectKey = cleanKey(input(payload, 'projectKey'));
   const versionName = input(payload, 'versionName').slice(0, 255);
-  if (!PROJECT_KEY.test(projectKey)) return invalid('projectKey must look like PROJ');
+  if (!PROJECT_KEY.test(projectKey)) return { error: invalid('projectKey must look like PROJ') };
   const started = Date.now();
   const release = await getReleaseReadiness({ projectKey, versionName: versionName || null, ...(await site(payload, context)) });
-  log('ACTION', { tool: 'getReleaseReadiness', error: release.error || null, issues: release.briefs?.length ?? null, ms: Date.now() - started });
-  if (release.error) return { error: release.error, projectKey, versionName };
+  log('ACTION', { tool, error: release.error || null, issues: release.briefs?.length ?? null, ms: Date.now() - started });
+  if (release.error) return { error: { error: release.error, projectKey, versionName } };
   if (release.summary.total === 0) {
-    return { projectKey, versionName: versionName || null, empty: true, message: versionName ? `No work items carry the fix version ${versionName} in ${projectKey}.` : `No work items in ${projectKey} carry an unreleased fix version. Name a fix version, or check single work items instead.` };
+    return { error: { projectKey, versionName: versionName || null, empty: true, message: versionName ? `No work items carry the fix version ${versionName} in ${projectKey}.` : `No work items in ${projectKey} carry an unreleased fix version. Name a fix version, or check single work items instead.` } };
   }
+  return { release, projectKey, versionName: release.versionName || 'all unreleased versions' };
+}
+
+export async function getReleaseReadinessAction(payload, context) {
+  const { release, projectKey, versionName, error } = await releaseFor(payload, context, 'getReleaseReadiness');
+  if (error) return error;
   return {
     projectKey,
-    versionName: release.versionName || 'all unreleased versions',
+    versionName,
     ...release.summary,
+    startWith: release.plan.headline,
     truncated: release.truncated,
-    workItems: release.briefs.map((b) => ({ issueKey: b.issueKey, summary: b.summary, readiness: b.score, verdict: b.verdict, topGap: b.gaps.find((g) => !g.waiver)?.title || null, openGaps: b.openGaps })),
+    workItems: release.briefs.map((b) => ({ issueKey: b.issueKey, summary: b.summary, readiness: b.score, verdict: b.verdict, topGap: b.gaps.find((g) => !g.waiver)?.title || null, openGaps: b.openGaps, decisionHolds: b.decisionCheck ? b.decisionCheck.holds : null })),
   };
+}
+
+/** What to do first, for one work item or, when a project is named, for a whole release. */
+export async function getShipPlan(payload, context) {
+  if (given(payload, 'projectKey') && !given(payload, 'issueKey')) {
+    const { release, projectKey, versionName, error } = await releaseFor(payload, context, 'getShipPlan');
+    if (error) return error;
+    return { projectKey, versionName, readiness: release.summary.score, verdict: release.summary.verdict, ...planOut(release.plan) };
+  }
+  const { brief, issueKey, error } = await briefFor(payload, context, 'getShipPlan');
+  if (error) return error;
+  return { issueKey, readiness: brief.score, verdict: brief.verdict, ...planOut(brief.plan), pathToReady: pathOut(brief.path) };
 }
 
 export async function createGapTaskAction(payload, context) {

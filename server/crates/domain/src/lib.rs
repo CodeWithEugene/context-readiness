@@ -2,6 +2,8 @@
 //! It turns a snapshot of the context around a work item into a ship readiness brief.
 //! No IO, no clock, no async, so it runs the same in a test, in WebAssembly and in a fuzzer.
 
+pub mod path;
+pub mod plan;
 pub mod rules;
 pub mod score;
 pub mod types;
@@ -57,6 +59,8 @@ fn headline(verdict: Verdict, gaps: &[Gap], waived: usize) -> String {
 pub fn compute_brief(snapshot: &ContextSnapshot) -> ReadinessBrief {
     let mut evidence = rules::build_evidence(snapshot);
     evidence.sort_by(|a, b| a.id.cmp(&b.id));
+    // The same work item can be linked twice, once as a blocker and once as a relation.
+    evidence.dedup_by(|a, b| a.id == b.id);
 
     let signals = rules::build_signals(snapshot);
     let mut gaps = rules::collect_gaps(snapshot, &signals);
@@ -73,9 +77,12 @@ pub fn compute_brief(snapshot: &ContextSnapshot) -> ReadinessBrief {
     let score = score::score(&gaps);
     let verdict = score::verdict(score, &gaps);
     let waived = gaps.iter().filter(|g| g.waiver.is_some()).count();
+    let plan = plan::ship_plan(&snapshot.chain);
+    let path = path::path_to_ready(&gaps, &plan);
+    let decision_check = path::check_decision(snapshot, &gaps);
 
     ReadinessBrief {
-        schema_version: 2,
+        schema_version: 3,
         issue_key: snapshot.issue_key.clone(),
         summary: snapshot.summary.clone(),
         computed_at: snapshot.computed_at.clone(),
@@ -86,6 +93,9 @@ pub fn compute_brief(snapshot: &ContextSnapshot) -> ReadinessBrief {
         open_gaps: gaps.len() - waived,
         waived_gaps: waived,
         gaps,
+        plan,
+        path,
+        decision_check,
         evidence,
         signals_found: signals.iter().filter(|s| s.found).count(),
         signals,
@@ -96,7 +106,8 @@ pub fn compute_brief(snapshot: &ContextSnapshot) -> ReadinessBrief {
 
 /// Roll the briefs of a fix version into one release answer.
 /// A release is as ready as its weakest work item, so the score is the lowest one.
-pub fn summarise_release(briefs: &[ReadinessBrief]) -> ReleaseSummary {
+/// When `truncated`, some work was never checked, so the release is never called ready.
+pub fn summarise_release(briefs: &[ReadinessBrief], truncated: bool) -> ReleaseSummary {
     let count = |v: Verdict| briefs.iter().filter(|b| b.verdict == v).count();
     let (ready, almost, not_ready) = (
         count(Verdict::Ready),
@@ -105,7 +116,7 @@ pub fn summarise_release(briefs: &[ReadinessBrief]) -> ReleaseSummary {
     );
     let verdict = if not_ready > 0 {
         Verdict::NotReady
-    } else if almost > 0 {
+    } else if almost > 0 || truncated {
         Verdict::Almost
     } else {
         Verdict::Ready
@@ -116,6 +127,9 @@ pub fn summarise_release(briefs: &[ReadinessBrief]) -> ReleaseSummary {
     let headline = match (total, verdict) {
         (0, _) => "No work items in this release.".to_string(),
         (_, Verdict::Ready) => format!("Ready to ship. All {total} work items are ready."),
+        (_, Verdict::Almost) if almost == 0 => format!(
+            "The {total} work items checked are ready, but part of this release was not checked."
+        ),
         (_, Verdict::Almost) => format!(
             "Almost ready. {ready} of {total} work items are ready, {almost} need attention."
         ),
@@ -150,3 +164,5 @@ pub fn create_task_key(input: &str) -> String {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_plan;

@@ -124,6 +124,8 @@ test('the rust core scores a real snapshot through the wasm boundary', async () 
   const release = await summariseRelease([brief, await computeBrief(snapshotOf({ issueKey: 'PLAT-8' }))]);
   assert.equal(release.verdict, 'not_ready');
   assert.deepEqual(release.order, ['PLAT-1', 'PLAT-8']);
+  const quiet = await computeBrief(snapshotOf({ issue: { id: '2', fields: { summary: 'Done', status: { statusCategory: { name: 'Done' } } } } }));
+  assert.deepEqual([(await summariseRelease([quiet])).verdict, (await summariseRelease([quiet], true)).verdict], ['ready', 'almost']);
 });
 
 test('the wasm boundary rejects a malformed snapshot with an error code, and keys are stable', async () => {
@@ -138,7 +140,7 @@ test('an unknown link owner is filled from the graph and never reaches the rules
   assert.equal(link.assignee, undefined);
   const [merged] = mergeLinks([link], [{ key: 'PLAT-2', kind: 'blocked_by', assignee: 'Ada', source: 'graph', ari: 'ari:x' }]);
   assert.equal(merged.assignee, 'Ada');
-  const s = snapshotOf({ jiraLinks: [link] });
+  const s = snapshotOf({ links: [link] });
   assert.equal(s.links[0].assignee, null);
   assert.equal('ari' in s.links[0], false);
 });
@@ -146,7 +148,15 @@ test('an unknown link owner is filled from the graph and never reaches the rules
 test('a recorded decision comment never counts as the reply to an open question', () => {
   const s = snapshotOf({ jiraComments: [
     { id: 2, author: 'Ada', body: 'Context Readiness decision, HOLD. Decided by Ada at 65 of 100, almost ready.', createdAt: '2026-12-17T00:00:00Z' },
+    { id: 3, author: 'Context Readiness', body: 'Context Readiness alert. The ship decision on this work item no longer holds.', createdAt: '2026-12-18T00:00:00Z' },
     { id: 1, author: 'Bo', body: 'Do we have a rollback plan?', createdAt: '2026-12-16T00:00:00Z' },
   ] });
   assert.deepEqual(s.comments.map((c) => c.id), ['1']);
+});
+
+test('a brief built for an event, with no user, no graph and no request id, still passes the wasm boundary', async () => {
+  const issue = { id: '10001', fields: { summary: 'Rollout', assignee: { displayName: 'Ada' }, issuelinks: [{ type: { name: 'Blocks' }, inwardIssue: jiraIssue('PLAT-2', 'To Do', 'To Do') }] } };
+  const brief = await computeBrief(snapshotOf({ issue, requestId: null, graphUsed: false, record: { waivers: [], decision: { decision: 'ship', baseline: ['GOAL_UNLINKED'] } } }));
+  assert.equal(brief.error, undefined);
+  assert.deepEqual([brief.decisionCheck.holds, brief.decisionCheck.brokenBy.map((b) => b.gapId)], [false, ['BLOCKED_BY_OPEN:PLAT-2']]);
 });

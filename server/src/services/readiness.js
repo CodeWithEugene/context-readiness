@@ -1,71 +1,35 @@
-import { kvs } from '@forge/kvs';
+import { kvs, WhereConditions } from '@forge/kvs';
 import * as jira from './jira.js';
-import { fetchIssueGraph, fetchBlockersOf, fetchGoalStates, fetchOwnerContext } from './teamworkGraph.js';
-import { computeBrief, createTaskKey, summariseRelease } from './domainCore.js';
-import { buildSnapshot, issueAri, userAri, mapJiraLinks, parseRecord, DECISION_PREFIX } from './snapshot.js';
+import { fetchIssueGraph, fetchNeighbours, fetchGoalStates, fetchOwnerContext } from './teamworkGraph.js';
+import { computeBrief, createTaskKey, shipPlan, summariseRelease } from './domainCore.js';
+import { buildSnapshot, issueAri, userAri, mapJiraLinks, mergeLinks, parseRecord, DECISION_PREFIX } from './snapshot.js';
+import { createWalker, joinMaps, walkChain } from './chain.js';
+import { createGuard } from './guard.js';
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
-const MAX_WALKED_BLOCKERS = 3;
-export const MAX_RELEASE_ISSUES = 20;
-const RELEASE_CONCURRENCY = 4;
+export const MAX_RELEASE_ISSUES = 40;
+const RELEASE_CONCURRENCY = 5;
 
 const EMPTY_GRAPH = { goals: [], links: [], comments: [], pullRequests: [], deployments: [], errors: [], requests: 0 };
 const EMPTY_OWNER = { teams: [], openWork: null, errors: [] };
-const isOpen = (link) => String(link.statusCategory).toLowerCase() !== 'done';
 const message = (e) => String(e?.message || e).slice(0, 200);
 
-/**
- * Walk one hop past the direct blockers. The graph answers in one request,
- * and Jira REST answers the same question when the graph has nothing indexed.
- */
-async function findHiddenBlockers({ direct, graphLinks, cloudId, errors }) {
-  const open = direct.filter((l) => l.kind === 'blocked_by' && isOpen(l)).slice(0, MAX_WALKED_BLOCKERS);
-  if (open.length === 0) return [];
-  const hidden = [];
-  const walked = new Set();
-  if (cloudId) {
-    const items = open.map((l) => ({ key: l.key, ari: graphLinks.find((g) => g.key === l.key)?.ari || (l.id ? issueAri(cloudId, l.id) : null) })).filter((i) => i.ari);
-    try {
-      const { byKey, errors: graphErrors } = await fetchBlockersOf(items);
-      errors.push(...graphErrors);
-      for (const [via, found] of Object.entries(byKey)) {
-        if (found.length > 0) walked.add(via);
-        for (const l of found) hidden.push({ ...l, via });
-      }
-    } catch (e) {
-      errors.push(`blocker chain: ${message(e)}`);
-    }
-  }
-  await Promise.all(open.filter((l) => !walked.has(l.key)).map(async (l) => {
-    const { issue } = await jira.getIssue(l.key);
-    for (const next of mapJiraLinks(issue?.fields).filter((n) => n.kind === 'blocked_by')) hidden.push({ ...next, via: l.key });
-  }));
-  const directKeys = new Set(direct.map((l) => l.key));
-  return hidden.filter((h) => isOpen(h) && !directKeys.has(h.key));
-}
-
-/**
- * Jira link payloads never say who owns the linked work. Ask once for every open blocker
- * whose owner is still unknown, so an owned blocker is not reported as unowned.
- */
-async function fillBlockerOwners(links) {
-  const unknown = links.filter((l) => l.kind === 'blocked_by' && isOpen(l) && l.assignee === undefined);
-  if (unknown.length === 0) return;
-  const keys = [...new Set(unknown.map((l) => l.key))].slice(0, 25);
-  const { issues } = await jira.search(`key in (${keys.join(',')})`, { fields: 'assignee', maxResults: keys.length });
-  const owners = new Map(issues.map((i) => [i.key, i.fields?.assignee?.displayName || null]));
-  for (const l of unknown) if (owners.has(l.key)) l.assignee = owners.get(l.key);
-}
+/** Jira always answers for the chain, the graph joins in when this invocation has a user and a site. */
+const newWalker = (cloudId) => createWalker({
+  readJira: jira.readIssues,
+  readGraph: cloudId ? (items) => fetchNeighbours(items.map((i) => ({ key: i.key, ari: i.ari || (i.id ? issueAri(cloudId, i.id) : null) })).filter((i) => i.ari)) : null,
+});
 
 /**
  * Build one readiness brief end to end for a Jira issue.
  * Jira REST is the floor that always works, the Teamwork Graph adds what Jira cannot see.
+ * `walker` is shared between the briefs of a release. `decision` replaces the one stored on the work item.
  */
-export async function getReadinessBrief({ issueKey, cloudId, requestId }) {
+async function buildBrief({ issueKey, cloudId, requestId, walker = newWalker(cloudId), decision }) {
   const started = Date.now();
   const { status, issue } = await jira.getIssue(issueKey);
   if (!issue) {
-    return { error: status === 404 ? 'ISSUE_NOT_FOUND' : status === 403 || status === 401 ? 'PERMISSION_DENIED' : 'JIRA_UNAVAILABLE', status, issueKey, requestId };
+    return { brief: { error: status === 404 ? 'ISSUE_NOT_FOUND' : status === 403 || status === 401 ? 'PERMISSION_DENIED' : 'JIRA_UNAVAILABLE', status, issueKey, requestId } };
   }
   const fields = issue.fields || {};
   const errors = [];
@@ -81,35 +45,42 @@ export async function getReadinessBrief({ issueKey, cloudId, requestId }) {
   if (!cloudId) errors.push('graph: no site id in this invocation context');
   errors.push(...graph.errors, ...owner.errors);
 
-  const jiraLinks = mapJiraLinks(fields);
-  const [hidden, goalStates] = await Promise.all([
-    findHiddenBlockers({ direct: [...jiraLinks, ...graph.links], graphLinks: graph.links, cloudId, errors }),
+  const links = mergeLinks(mapJiraLinks(fields), graph.links);
+  const target = { id: String(issue.id), key: issueKey, summary: fields.summary || '', statusName: fields.status?.name || '', statusCategory: fields.status?.statusCategory?.name || '', assignee: fields.assignee?.displayName || null };
+  const [chain, goalStates] = await Promise.all([
+    walkChain({ target, direct: links, walker }),
     graph.goals.length ? guard('goal states', fetchGoalStates(graph.goals.map((g) => g.id)), { states: {}, errors: [] }) : { states: {}, errors: [] },
   ]);
   errors.push(...goalStates.errors);
   for (const g of graph.goals) g.state = goalStates.states[g.id] || null;
 
-  await guard('blocker owners', fillBlockerOwners([...jiraLinks, ...hidden]), null);
-
   const record = parseRecord(issue.properties?.[jira.RECORD_PROPERTY]);
-  const snapshot = buildSnapshot({ issueKey, issue, jiraLinks, jiraComments, remoteLinks, graph, hidden, owner, record, graphUsed: !!cloudId && graph !== EMPTY_GRAPH, requestId, now: Date.now() });
+  if (decision) record.decision = decision;
+  const snapshot = buildSnapshot({ issueKey, issue, links, jiraComments, remoteLinks, graph, hidden: chain.hidden, chain: chain.map, owner, record, graphUsed: !!cloudId && graph !== EMPTY_GRAPH, requestId, now: Date.now() });
 
   const brief = await computeBrief(snapshot);
-  if (brief.error) return { error: brief.error, issueKey, requestId };
+  if (brief.error) return { brief: { error: brief.error, issueKey, requestId } };
   brief.projectKey = fields.project?.key || issueKey.split('-')[0];
   brief.statusName = snapshot.statusName;
   brief.fixVersions = (fields.fixVersions || []).map((v) => v.name);
   brief.decision = record.decision;
-  brief.graphErrors = errors;
+  brief.graphErrors = [...errors, ...walker.errors];
   brief.durationMs = Date.now() - started;
+  return { brief, chain: chain.map, watch: chain.watch };
+}
 
-  await kvs.set(`brief:${issueKey}`, { brief, storedAt: Date.now() }, { ttl: { value: 15, unit: 'MINUTES' } }).catch(() => null);
+/** Briefs differ by who is asking, because Jira shows each person only what they may see. So the cache is kept per person. */
+const cacheKey = (accountId, issueKey) => `brief:${accountId}:${issueKey}`;
+
+export async function getReadinessBrief({ accountId, ...request }) {
+  const { brief } = await buildBrief(request);
+  if (accountId && !brief.error) await kvs.set(cacheKey(accountId, request.issueKey), { brief, storedAt: Date.now() }, { ttl: { value: 15, unit: 'MINUTES' } }).catch(() => null);
   return brief;
 }
 
-export async function getCachedBrief(issueKey) {
+async function getCachedBrief(accountId, issueKey) {
   try {
-    const stored = await kvs.get(`brief:${issueKey}`);
+    const stored = await kvs.get(cacheKey(accountId, issueKey));
     if (!stored) return null;
     const stale = Date.now() - stored.storedAt > CACHE_TTL_MS;
     return { ...stored.brief, freshness: stale ? 'stale' : stored.brief.freshness, cacheAgeMs: Date.now() - stored.storedAt };
@@ -119,10 +90,10 @@ export async function getCachedBrief(issueKey) {
 }
 
 /** A fresh brief, or the last good one when Jira cannot be reached right now. */
-export async function readiness({ issueKey, cloudId, requestId }) {
-  const fresh = await getReadinessBrief({ issueKey, cloudId, requestId });
-  if (fresh.error === 'JIRA_UNAVAILABLE') {
-    const cached = await getCachedBrief(issueKey);
+export async function readiness({ issueKey, cloudId, requestId, accountId }) {
+  const fresh = await getReadinessBrief({ issueKey, cloudId, requestId, accountId });
+  if (fresh.error === 'JIRA_UNAVAILABLE' && accountId) {
+    const cached = await getCachedBrief(accountId, issueKey);
     if (cached) return { ...cached, freshness: 'stale', fromCache: true, requestId };
   }
   return fresh;
@@ -133,26 +104,33 @@ export async function getReleaseReadiness({ projectKey, versionName, issueKeys, 
   let keys = issueKeys || [];
   let truncated = false;
   if (!issueKeys) {
-    const jql = versionName
-      ? `project = "${projectKey}" AND fixVersion = "${versionName.replace(/["\\]/g, '')}" ORDER BY created ASC`
-      : `project = "${projectKey}" AND fixVersion in unreleasedVersions() ORDER BY created ASC`;
-    const found = await jira.search(jql, { maxResults: MAX_RELEASE_ISSUES + 1, fields: 'summary' });
-    if (!found.ok) return { error: found.status === 400 ? 'RELEASE_NOT_FOUND' : 'JIRA_UNAVAILABLE', projectKey, versionName, requestId };
-    truncated = found.issues.length > MAX_RELEASE_ISSUES;
-    keys = found.issues.slice(0, MAX_RELEASE_ISSUES).map((i) => i.key);
+    const scope = versionName ? `fixVersion = "${versionName.replace(/["\\]/g, '')}"` : 'fixVersion in unreleasedVersions()';
+    const find = (status) => jira.search(`project = "${projectKey}" AND ${scope} AND statusCategory ${status} Done ORDER BY created ASC`, { maxResults: MAX_RELEASE_ISSUES + 1, fields: 'summary' });
+    // Open work decides a release, so it is checked first and finished work fills what is left.
+    const [open, done] = await Promise.all([find('!='), find('=')]);
+    if (!open.ok || !done.ok) return { error: open.status === 400 ? 'RELEASE_NOT_FOUND' : 'JIRA_UNAVAILABLE', projectKey, versionName, requestId };
+    const found = [...open.issues, ...done.issues].map((i) => i.key);
+    // Finished work that was left out cannot hold a release back unless its deployment failed, so only open work counts as cut.
+    truncated = open.issues.length > MAX_RELEASE_ISSUES;
+    keys = found.slice(0, MAX_RELEASE_ISSUES);
   }
-  const briefs = new Array(keys.length);
+  const built = new Array(keys.length);
+  const walker = newWalker(cloudId);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(RELEASE_CONCURRENCY, keys.length) }, async () => {
     while (next < keys.length) {
       const i = next++;
-      briefs[i] = await getReadinessBrief({ issueKey: keys[i], cloudId, requestId }).catch((e) => ({ error: 'BRIEF_FAILED', detail: message(e), issueKey: keys[i] }));
+      built[i] = await buildBrief({ issueKey: keys[i], cloudId, requestId, walker }).catch((e) => ({ brief: { error: 'BRIEF_FAILED', detail: message(e), issueKey: keys[i] } }));
     }
   }));
+  const briefs = built.map((b) => b.brief);
   const good = briefs.filter((b) => !b.error);
-  const summary = await summariseRelease(good);
+  const [summary, plan] = await Promise.all([
+    summariseRelease(good, truncated || good.length < briefs.length),
+    shipPlan(joinMaps(built.map((b) => b.chain).filter(Boolean), good.map((b) => b.issueKey))),
+  ]);
   const byKey = new Map(good.map((b) => [b.issueKey, b]));
-  return { projectKey, versionName: versionName || null, summary, briefs: summary.order.map((k) => byKey.get(k)), failed: briefs.filter((b) => b.error), truncated, requestId };
+  return { projectKey, versionName: versionName || null, summary, plan, briefs: summary.order.map((k) => byKey.get(k)), failed: briefs.filter((b) => b.error), truncated, requestId };
 }
 
 /**
@@ -205,21 +183,61 @@ export async function unwaiveGap({ issueKey, gapId }) {
   return { issueKey, gapId, waived: false };
 }
 
+const WATCH_TTL = { ttl: { value: 90, unit: 'DAYS' } };
+/** Forge storage in the few operations the guard needs. A claim is an atomic create, so only one caller can win it. */
+const store = {
+  get: (key) => kvs.get(key),
+  set: (key, value) => kvs.set(key, value, WATCH_TTL),
+  remove: (key) => kvs.delete(key),
+  list: async (prefix) => (await kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(50).getMany()).results.map((r) => r.key),
+  async claim(key) {
+    try {
+      await kvs.set(key, { at: new Date().toISOString() }, { ...WATCH_TTL, keyPolicy: 'FAIL_IF_EXISTS' });
+      return true;
+    } catch (e) {
+      if (await kvs.get(key)) return false;
+      throw e;
+    }
+  },
+};
+
+/** The guard reads and comments as the app, because an event arrives without a user. The graph needs a user, so Jira answers alone. */
+export const guard = createGuard({
+  store,
+  hash: createTaskKey,
+  briefAsApp: (issueKey, decision) => jira.asApp(() => buildBrief({ issueKey, cloudId: null, requestId: null, decision })),
+  comment: (issueKey, paragraphs) => jira.asApp(() => jira.addComment(issueKey, paragraphs)),
+});
+
+/** Watch a ship decision, or stop on a hold. The decision is on record either way, and the panel checks it on every view. */
+async function watch(issueKey, decision) {
+  try {
+    if (decision.decision === 'ship') return (await guard.arm({ issueKey, decision })).watched;
+    await guard.disarm(issueKey);
+  } catch (e) {
+    console.log(`GUARD_ERROR ${JSON.stringify({ detail: message(e) })}`);
+  }
+  return 0;
+}
+
 const VERDICT_WORDS = { ready: 'ready', almost: 'almost ready', not_ready: 'not ready' };
 
 /**
  * Record the ship or hold decision on the issue, as a comment people can read
  * and a property every surface can query. The same decision at the same score is recorded once.
  */
-export async function recordDecision({ issueKey, decision, note, cloudId, requestId }) {
+export async function recordDecision({ issueKey, decision, note, cloudId, requestId, accountId }) {
   if (!['ship', 'hold'].includes(decision)) return { error: 'INVALID_DECISION' };
-  const brief = await getReadinessBrief({ issueKey, cloudId, requestId });
+  const brief = await getReadinessBrief({ issueKey, cloudId, requestId, accountId });
   if (brief.error) return brief;
   const me = await jira.getMyself();
   const by = me?.displayName || 'Unknown';
   const last = brief.decision;
-  if (last && last.decision === decision && last.score === brief.score && last.by === by && last.openGaps === brief.openGaps) {
-    return { issueKey, decision: last, recorded: false, idempotent: true };
+  // Everything listed now was known when the call was made. Only what opens later can break it.
+  const baseline = brief.gaps.map((g) => g.id).sort();
+  if (last && last.decision === decision && last.score === brief.score && last.by === by && last.openGaps === brief.openGaps && String(last.baseline) === String(baseline)) {
+    // Repeating the decision also repairs a watch that could not be set the first time.
+    return { issueKey, decision: last, recorded: false, idempotent: true, watching: await watch(issueKey, last) };
   }
   const open = brief.gaps.filter((g) => !g.waiver);
   const waived = brief.gaps.filter((g) => g.waiver);
@@ -227,11 +245,11 @@ export async function recordDecision({ issueKey, decision, note, cloudId, reques
     `${DECISION_PREFIX}, ${decision === 'ship' ? 'SHIP' : 'HOLD'}. Decided by ${by} at ${brief.score} of 100, ${VERDICT_WORDS[brief.verdict]}.`,
     open.length ? `Open gaps, ${open.map((g) => g.title).join('. ')}.` : 'No open gaps.',
     waived.length ? `Accepted risks, ${waived.map((g) => `${g.title} (${g.waiver.reason.replace(/[.\s]+$/, '')}, ${g.waiver.by})`).join('. ')}.` : '',
-    `Context, ${brief.signalsFound} of ${brief.signals.length} signals found, ${brief.evidence.length} evidence items, ${brief.source.graphObjects} from the Teamwork Graph.`,
+    `Context, ${brief.signalsFound} of ${brief.signals.length} signals found, ${brief.evidence.length} evidence items, ${brief.evidence.filter((e) => e.fromGraph).length} from the Teamwork Graph.`,
     String(note || '').trim() ? `Note, ${String(note).trim().slice(0, 500)}` : '',
   ].filter(Boolean);
   const commentId = await jira.addComment(issueKey, lines.join('\n\n'));
-  const entry = { decision, score: brief.score, verdict: brief.verdict, openGaps: brief.openGaps, waivedGaps: brief.waivedGaps, by, at: new Date().toISOString(), commentId };
+  const entry = { decision, score: brief.score, verdict: brief.verdict, openGaps: brief.openGaps, waivedGaps: brief.waivedGaps, by, byId: me?.accountId || null, at: new Date().toISOString(), commentId, baseline };
   await updateRecord(issueKey, (r) => ({ ...r, decision: entry }));
-  return { issueKey, decision: entry, recorded: true, idempotent: false };
+  return { issueKey, decision: entry, recorded: true, idempotent: false, watching: await watch(issueKey, entry) };
 }

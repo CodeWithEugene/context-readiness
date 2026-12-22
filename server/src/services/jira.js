@@ -1,10 +1,14 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import api, { route } from '@forge/api';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
 export const RECORD_PROPERTY = 'context-readiness';
 const ISSUE_FIELDS = 'summary,issuetype,status,assignee,reporter,labels,issuelinks,subtasks,parent,duedate,fixVersions,project';
 
-const jira = () => api.asUser();
+const actor = new AsyncLocalStorage();
+/** Run `fn` with every Jira call made by the app. An event has no user, so the decision guard needs this. Nothing else does. */
+export const asApp = (fn) => actor.run('app', fn);
+const jira = () => (actor.getStore() === 'app' ? api.asApp() : api.asUser());
 const text = (value) => ({ type: 'doc', version: 1, content: String(value || '').split('\n\n').map((p) => ({ type: 'paragraph', content: p ? [{ type: 'text', text: p }] : [] })) });
 
 async function fail(res, what) {
@@ -49,8 +53,12 @@ export async function getMyself() {
   return { accountId: me.accountId, displayName: me.displayName || '' };
 }
 
+const inline = (part) => (typeof part === 'string' ? { type: 'text', text: part } : { type: 'mention', attrs: { id: part.mention, text: `@${part.name}` } });
+
+/** `body` is plain text, or paragraphs made of text and mentions. */
 export async function addComment(issueKey, body) {
-  const res = await jira().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ body: text(body) }) });
+  const doc = Array.isArray(body) ? { type: 'doc', version: 1, content: body.map((p) => ({ type: 'paragraph', content: p.map(inline) })) } : text(body);
+  const res = await jira().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ body: doc }) });
   if (!res.ok) throw await fail(res, 'add comment');
   return (await res.json()).id;
 }
@@ -94,6 +102,13 @@ export async function search(jql, { fields = 'summary,status', maxResults = 20 }
   const res = await jira().requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${maxResults}&fields=${fields}`);
   if (!res.ok) return { ok: false, status: res.status, issues: [] };
   return { ok: true, status: res.status, issues: (await res.json()).issues || [] };
+}
+
+/** Many work items at once, straight from Jira rather than the search index, which lags behind a change. */
+export async function readIssues(keys) {
+  const res = await jira().requestJira(route`/rest/api/3/issue/bulkfetch`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ issueIdsOrKeys: keys, fields: ['summary', 'status', 'assignee', 'issuelinks'] }) });
+  if (!res.ok) throw await fail(res, 'read work items');
+  return (await res.json()).issues || [];
 }
 
 /**

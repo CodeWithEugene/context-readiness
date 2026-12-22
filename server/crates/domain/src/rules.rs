@@ -78,7 +78,7 @@ pub fn rule_no_owner(s: &ContextSnapshot) -> Vec<Gap> {
 /// A direct blocker that is still open.
 pub fn rule_blocked_by_open(s: &ContextSnapshot) -> Vec<Gap> {
     open_blockers(s)
-        .filter(|l| l.via.is_none())
+        .filter(|l| l.via.is_none() && l.key != s.issue_key)
         .map(|l| {
             gap(
                 "BLOCKED_BY_OPEN",
@@ -98,17 +98,34 @@ pub fn rule_blocked_by_open(s: &ContextSnapshot) -> Vec<Gap> {
         .collect()
 }
 
-/// A blocker of a blocker. It is invisible on the issue page, the graph walk finds it.
+/// A blocker of a blocker, however far out. It is invisible on the issue page, the chain walk finds it.
 pub fn rule_hidden_blocker(s: &ContextSnapshot) -> Vec<Gap> {
     open_blockers(s)
+        .filter(|l| l.key != s.issue_key)
         .filter_map(|l| l.via.as_ref().map(|via| (l, via)))
         .map(|(l, via)| {
+            let away = match l.depth {
+                0..=2 => "two",
+                3 => "three",
+                4 => "four",
+                _ => "many",
+            };
+            let route = if l.depth <= 2 {
+                format!("blocks {via}, which blocks this work")
+            } else {
+                format!("blocks {via}, {away} steps from this work")
+            };
             gap(
                 "HIDDEN_BLOCKER",
                 &l.key,
                 Severity::High,
-                "A hidden blocker sits two steps away",
-                format!("{} ({}) is {} and blocks {}, which blocks this work. It does not show on this issue.", l.key, l.summary, status_or_open(l), via),
+                &format!("A hidden blocker sits {away} steps away"),
+                format!(
+                    "{} ({}) is {} and {route}. It does not show on this issue.",
+                    l.key,
+                    l.summary,
+                    status_or_open(l)
+                ),
                 "create_task",
                 vec![format!("link:{}", l.key), format!("link:{via}")],
             )
@@ -116,9 +133,32 @@ pub fn rule_hidden_blocker(s: &ContextSnapshot) -> Vec<Gap> {
         .collect()
 }
 
+/// The chain of blockers leads back to this work item, so nothing in it can ever finish first.
+pub fn rule_circular_wait(s: &ContextSnapshot) -> Vec<Gap> {
+    open_blockers(s)
+        .find(|l| l.key == s.issue_key)
+        .map(|l| {
+            let via = l.via.as_deref().unwrap_or(&l.key);
+            gap(
+                "CIRCULAR_WAIT",
+                "",
+                Severity::High,
+                "This work waits on itself",
+                format!(
+                    "{} blocks {via}, and {via} is part of the chain that blocks {}. Remove one of those links.",
+                    l.key, l.key
+                ),
+                "open_evidence",
+                vec![format!("link:{via}")],
+            )
+        })
+        .into_iter()
+        .collect()
+}
+
 pub fn rule_dependency_unowned(s: &ContextSnapshot) -> Vec<Gap> {
     open_blockers(s)
-        .filter(|l| !has_text(&l.assignee))
+        .filter(|l| !has_text(&l.assignee) && l.key != s.issue_key)
         .map(|l| {
             gap(
                 "DEPENDENCY_UNOWNED",
@@ -380,6 +420,7 @@ pub fn collect_gaps(s: &ContextSnapshot, signals: &[Signal]) -> Vec<Gap> {
     gaps.extend(rule_no_owner(s));
     gaps.extend(rule_blocked_by_open(s));
     gaps.extend(rule_hidden_blocker(s));
+    gaps.extend(rule_circular_wait(s));
     gaps.extend(rule_dependency_unowned(s));
     gaps.extend(rule_child_open(s));
     gaps.extend(rule_goal_unlinked(s));
@@ -436,7 +477,7 @@ pub fn build_signals(s: &ContextSnapshot) -> Vec<Signal> {
             "Discussion",
             !s.comments.is_empty(),
             format!("{} comments", s.comments.len()),
-            false,
+            s.source.comments_from_graph,
         ),
         signal(
             "decision",
@@ -503,7 +544,14 @@ pub fn build_evidence(s: &ContextSnapshot) -> Vec<Evidence> {
         let team = if teams.is_empty() {
             String::new()
         } else {
-            format!(", in {}", teams.join(" and "))
+            let rest = teams.len().saturating_sub(3);
+            let more = if rest > 0 {
+                format!(" and {rest} more teams")
+            } else {
+                String::new()
+            };
+            let named: Vec<&str> = teams.iter().copied().take(3).collect();
+            format!(", in {}{more}", named.join(", "))
         };
         out.push(item(
             "owner".into(),
@@ -533,7 +581,7 @@ pub fn build_evidence(s: &ContextSnapshot) -> Vec<Evidence> {
             true,
         ));
     }
-    for l in &s.links {
+    for l in s.links.iter().filter(|l| l.key != s.issue_key) {
         let state = if is_done(l) { "done" } else { "still open" };
         let summary = match &l.via {
             Some(via) => format!("Blocks {via}, {state}."),

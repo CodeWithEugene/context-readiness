@@ -10,7 +10,7 @@ const guard = (name, fn) => resolver.define(name, async (req) => {
   const started = Date.now();
   try {
     const result = await fn(req, issueKey, await invocation(req.context));
-    log('PANEL', { call: name, error: result?.error || null, score: result?.score ?? null, graphObjects: result?.source?.graphObjects ?? null, ms: Date.now() - started });
+    log('PANEL', { call: name, error: result?.error || null, score: result?.score ?? null, graphObjects: result?.source?.graphObjects ?? null, watching: result?.watching, ms: Date.now() - started });
     return result;
   } catch (e) {
     log('PANEL_ERROR', { call: name, detail: String(e).slice(0, 200) });

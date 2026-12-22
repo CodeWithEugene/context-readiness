@@ -47,6 +47,8 @@ pub struct IssueLink {
     pub assignee: Option<String>,
     /// For a blocker found by walking the graph, the direct blocker it sits behind.
     pub via: Option<String>,
+    /// How many steps away a blocker is, one for a direct blocker.
+    pub depth: u32,
     /// graph or jira
     pub source: String,
 }
@@ -147,6 +149,10 @@ pub struct ContextSnapshot {
     /// Days past the due date, when the work is not done.
     pub days_overdue: Option<u32>,
     pub waivers: Vec<Waiver>,
+    /// The open blockers around this work item, as far as they were walked.
+    pub chain: BlockerMap,
+    /// The last ship or hold decision, with what was known when it was made.
+    pub decision: Option<DecisionRecord>,
     pub source: SourceInfo,
     pub computed_at: String,
     pub request_id: String,
@@ -212,6 +218,13 @@ pub struct ReadinessBrief {
     pub evidence: Vec<Evidence>,
     pub signals: Vec<Signal>,
     pub signals_found: usize,
+    #[serde(default)]
+    pub plan: ShipPlan,
+    /// The moves from today's score to ready. Empty when the work is ready.
+    #[serde(default)]
+    pub path: Vec<PathMove>,
+    #[serde(default)]
+    pub decision_check: Option<DecisionCheck>,
     pub source: SourceInfo,
     pub request_id: String,
 }
@@ -232,4 +245,120 @@ pub struct ReleaseSummary {
     pub waived_gaps: usize,
     /// Issue keys, worst first.
     pub order: Vec<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct BlockerNode {
+    pub key: String,
+    pub summary: String,
+    pub status_name: String,
+    pub status_category: String,
+    pub assignee: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct BlockerEdge {
+    pub blocker: String,
+    pub blocked: String,
+    /// graph or jira
+    pub source: String,
+}
+
+/// Work items and who blocks whom. One target for a work item, many for a release.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct BlockerMap {
+    pub targets: Vec<String>,
+    pub nodes: Vec<BlockerNode>,
+    pub edges: Vec<BlockerEdge>,
+    /// True when the walk stopped before the chain ended.
+    pub truncated: bool,
+}
+
+/// The one work item to finish first.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct FirstMove {
+    pub key: String,
+    pub summary: String,
+    pub status_name: String,
+    pub assignee: Option<String>,
+    /// The targets that cannot ship while this is open.
+    pub holds: Vec<String>,
+    /// How many work items sit on the longest chain that starts here.
+    pub chain_length: usize,
+    /// True when it is not one of the targets, so nobody looking at the release would see it.
+    pub outside: bool,
+    pub from_graph: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PlanItem {
+    pub key: String,
+    pub summary: String,
+    pub status_name: String,
+    pub assignee: Option<String>,
+    pub waits_on: Vec<String>,
+    pub holds: usize,
+    pub is_target: bool,
+    pub from_graph: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PlanStep {
+    pub step: usize,
+    pub items: Vec<PlanItem>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ShipPlan {
+    pub headline: String,
+    pub first_move: Option<FirstMove>,
+    /// Everything in a step can go in parallel once the step before it is done.
+    pub steps: Vec<PlanStep>,
+    /// Groups of work items that wait on each other.
+    pub cycles: Vec<Vec<String>>,
+    pub targets: usize,
+    pub truncated: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PathMove {
+    pub gap_ids: Vec<String>,
+    pub action: String,
+    /// The work item to finish, when the move is about one.
+    pub subject: Option<String>,
+    pub score_after: u8,
+    pub verdict_after: Verdict,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DecisionRecord {
+    pub decision: String,
+    /// Every gap that was listed at the decision. Absent on decisions from before version 4.
+    pub baseline: Option<Vec<String>>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct BrokenBy {
+    pub gap_id: String,
+    pub title: String,
+    pub detail: String,
+}
+
+/// Whether the recorded ship decision is still true.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct DecisionCheck {
+    pub holds: bool,
+    pub broken_by: Vec<BrokenBy>,
+    pub headline: String,
 }

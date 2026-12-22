@@ -40,18 +40,19 @@ const nodes = (data, alias) => (data?.[alias]?.edges || []).map((e) => e?.node).
 const TRANSIENT = /temporarily unavailable|try again|retry|timeout|timed out/i;
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function runFields(name, vars, fields, variables) {
+async function runFields(name, vars, fields, variables, { giveUpOn, send = queryGraph } = {}) {
   const aliases = Object.keys(fields);
   const errors = [];
-  let first = await queryGraph(document(name, vars, Object.values(fields)), variables);
+  let first = await send(document(name, vars, Object.values(fields)), variables);
   // The graph sometimes asks callers to retry after a short delay. One retry is enough inside an interactive request.
   if (TRANSIENT.test(graphError(first.json) || '') || first.status >= 500) {
     await pause(600);
-    first = await queryGraph(document(name, vars, Object.values(fields)), variables);
+    first = await send(document(name, vars, Object.values(fields)), variables);
   }
   if (first.json?.data && !graphError(first.json)) return { data: first.json.data, errors, requests: 1 };
+  if (giveUpOn?.test(graphError(first.json) || '')) return { data: {}, errors: [], requests: 1, gaveUp: true };
   const data = {};
-  const results = await Promise.all(aliases.map((a) => queryGraph(document(`${name}_${a}`, vars, [fields[a]]), variables)));
+  const results = await Promise.all(aliases.map((a) => send(document(`${name}_${a}`, vars, [fields[a]]), variables)));
   results.forEach((r, i) => {
     const err = graphError(r.json);
     if (err) errors.push(`${aliases[i]}: ${err}`.slice(0, 200));
@@ -71,33 +72,39 @@ const toLink = (kind) => (n) => ({
   source: 'graph',
 });
 
-/** Goals, hierarchy, comments, pull requests and deployments around one work item. */
 const NOT_IMPLEMENTED = /not implemented/i;
-const HIERARCHY_KINDS = ['blockedBy', 'blocks', 'children', 'parent', 'linked'];
+const FILTER_RETRY_MS = 10 * 60 * 1000;
+const RELATED = `jiraWorkItemHierarchy(id: $id, first: 25) { edges { node { ${WORK_ITEM} } } }`;
+const { blockedBy, blocks, children, parent, linked, ...OTHER_FIELDS } = ISSUE_FIELDS;
+const UNFILTERED_FIELDS = { ...OTHER_FIELDS, related: `related: ${RELATED}` };
 
-export async function fetchIssueGraph(issueAri) {
-  const { data, errors: rawErrors, requests } = await runFields('issueContext', '$id: ID!', ISSUE_FIELDS, { id: issueAri });
-  let errors = rawErrors;
-  // The graph has at times refused the hierarchy kind filter. Then ask for every related work item unfiltered,
-  // and let Jira, which knows each link's type, supply the kinds when the two are merged.
-  const refused = HIERARCHY_KINDS.filter((k) => !data[k] && errors.some((e) => e.startsWith(`${k}:`) && NOT_IMPLEMENTED.test(e)));
-  let related = [];
-  if (refused.length > 0) {
-    const fallback = await runFields('issueRelated', '$id: ID!', { related: `related: jiraWorkItemHierarchy(id: $id, first: 25) { edges { node { ${WORK_ITEM} } } }` }, { id: issueAri });
-    if (fallback.data.related) {
-      related = nodes(fallback.data, 'related').map(toLink('linked')).filter((l) => l.key);
-      errors = errors.filter((e) => !refused.some((k) => e.startsWith(`${k}:`)));
-    } else {
-      errors = [...errors, ...fallback.errors];
-    }
+// The graph has at times refused the hierarchy kind filter. Then every related work item is asked for unfiltered,
+// and Jira, which knows each link's type, supplies the kinds when the two are merged.
+// A refusal is remembered for a while, so each request does not pay for finding out again.
+let filterRefusedAt = -Infinity;
+export const forgetRefusal = () => { filterRefusedAt = -Infinity; };
+
+/** Ask with the kind filter, and again without it when the graph refuses the filter. */
+async function withKinds(filtered, unfiltered) {
+  if (Date.now() - filterRefusedAt > FILTER_RETRY_MS) {
+    const result = await filtered({ giveUpOn: NOT_IMPLEMENTED });
+    if (!result.gaveUp) return result;
+    filterRefusedAt = Date.now();
   }
+  return unfiltered({});
+}
+
+/** Goals, hierarchy, comments, pull requests and deployments around one work item. */
+export async function fetchIssueGraph(issueAri) {
+  const ask = (fields) => (options) => runFields('issueContext', '$id: ID!', fields, { id: issueAri }, options);
+  const { data, errors, requests } = await withKinds(ask(ISSUE_FIELDS), ask(UNFILTERED_FIELDS));
   const links = [
     ...nodes(data, 'blockedBy').map(toLink('blocked_by')),
     ...nodes(data, 'blocks').map(toLink('blocks')),
     ...nodes(data, 'children').map(toLink('child')),
     ...nodes(data, 'parent').map(toLink('parent')),
     ...nodes(data, 'linked').map(toLink('linked')),
-    ...related,
+    ...nodes(data, 'related').map(toLink('linked')),
   ].filter((l) => l.key);
   return {
     goals: nodes(data, 'goals').map((n) => ({ id: String(n.id), name: n.name || n.key || '', url: n.url || '', owner: n.owner?.name || null, state: null })),
@@ -110,20 +117,21 @@ export async function fetchIssueGraph(issueAri) {
   };
 }
 
-/** The open work that blocks each given work item, one hop further out than the issue page shows. */
-export async function fetchBlockersOf(items) {
+/**
+ * The work around each given work item, one step further out than the issue page shows.
+ * Without the kind filter the links come back as `linked`, which proves the edge and leaves its direction to Jira.
+ */
+export async function fetchNeighbours(items, send = queryGraph) {
   if (items.length === 0) return { byKey: {}, errors: [] };
-  const fields = {};
-  const variables = {};
-  items.forEach((item, i) => {
-    fields[`b${i}`] = `b${i}: jiraWorkItemHierarchy(id: $id${i}, first: 10, kinds: [BLOCKED_BY]) { edges { node { ${WORK_ITEM} } } }`;
-    variables[`id${i}`] = item.ari;
-  });
+  const variables = Object.fromEntries(items.map((item, i) => [`id${i}`, item.ari]));
   const vars = items.map((_, i) => `$id${i}: ID!`).join(', ');
-  const { data, errors } = await runFields('blockerChain', vars, fields, variables);
-  const byKey = {};
-  items.forEach((item, i) => { byKey[item.key] = nodes(data, `b${i}`).map(toLink('blocked_by')).filter((l) => l.key); });
-  return { byKey, errors };
+  const ask = (filter, kind) => async (options) => {
+    const fields = Object.fromEntries(items.map((_, i) => [`b${i}`, `b${i}: jiraWorkItemHierarchy(id: $id${i}, first: 25${filter}) { edges { node { ${WORK_ITEM} } } }`]));
+    const result = await runFields('blockerChain', vars, fields, variables, { ...options, send });
+    const byKey = Object.fromEntries(items.map((item, i) => [item.key, nodes(result.data, `b${i}`).map(toLink(kind)).filter((l) => l.key)]));
+    return { ...result, byKey };
+  };
+  return withKinds(ask(', kinds: [BLOCKED_BY]', 'blocked_by'), ask('', 'linked'));
 }
 
 /** The newest update of each goal carries its state, on track, at risk or off track. */

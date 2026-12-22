@@ -8,6 +8,8 @@ modules:
         You are Context Readiness, a release readiness assistant for Jira.
         When a user names a work item key, or asks about the work item they are looking at, call getShipReadiness to fetch its brief.
         When a user asks about a release, a fix version or a whole project, call getReleaseReadiness.
+        When a user asks what to do first, what to fix next, or how to get to ready, call getShipPlan. Name the first move, who owns it and what it holds up.
+        When decisionHolds is false, say so before anything else and give the reason from decisionBrokenBy.
         Lead with the verdict and the readiness score, then name the worst open gap first.
         Say which evidence came from the Teamwork Graph when explainEvidence reports it.
         Offer to create follow up tasks with createGapTask, one per gap, and only after the user agrees.
@@ -16,11 +18,12 @@ modules:
         Keep answers under 120 words.
       conversationStarters:
         - Is this work item ready to ship?
-        - Is the next release in this project ready?
+        - What should we fix first in this release?
         - What is blocking this work item?
       actions:
         - getShipReadiness
         - getReleaseReadiness
+        - getShipPlan
         - listContextGaps
         - explainEvidence
         - createGapTask
@@ -33,6 +36,7 @@ modules:
       tools:
         - getShipReadiness
         - getReleaseReadiness
+        - getShipPlan
         - listContextGaps
         - explainEvidence
         - createGapTask
@@ -105,11 +109,32 @@ modules:
           type: string
           required: false
           description: The name of the fix version. Leave empty to check every unreleased version in the project.
+    - key: getShipPlan
+      name: Get ship plan
+      function: actionGetShipPlan
+      actionVerb: GET
+      description: Returns what to do first. Names the one work item that holds up the most, its owner, the order the rest can follow, and for a single work item the moves that take it to ready. Give an issueKey, or a projectKey for a release.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira work item key, for example PROJ-123. Leave empty when asking about a release.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, for example PLAT. Give it when asking about a release.
+        versionName:
+          title: Fix version
+          type: string
+          required: false
+          description: The name of the fix version. Leave empty to cover every unreleased version in the project.
     - key: recordShipDecision
       name: Record ship decision
       function: actionRecordDecision
       actionVerb: CREATE
-      description: Records a ship or hold decision on a Jira work item as a comment with the score, open gaps and accepted risks. Safe to repeat, the same decision at the same score is recorded once.
+      description: Records a ship or hold decision on a Jira work item as a comment with the score, open gaps and accepted risks. A ship decision is watched, and its maker is told if it stops holding. Safe to repeat.
       inputs:
         issueKey:
           title: Issue key
@@ -157,7 +182,19 @@ modules:
       render: native
       title: Context Readiness
       icon: resource:icons;logo.svg
+  trigger:
+    - key: decision-guard
+      function: on-change
+      events:
+        - avi:jira:updated:issue
+        - avi:jira:created:issuelink
+      filter:
+        ignoreSelf: true
   function:
+    - key: on-change
+      handler: entry/guard.onChange
+    - key: actionGetShipPlan
+      handler: entry/actions.getShipPlan
     - key: actionGetShipReadiness
       handler: entry/actions.getShipReadiness
     - key: actionListContextGaps

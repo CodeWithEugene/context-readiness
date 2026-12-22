@@ -22,7 +22,8 @@ export async function invocation(...contexts) {
   let cloudId = resolveCloudId(...contexts, appContext);
   if (cloudId) await kvs.set(SITE_KEY, cloudId).catch(() => null);
   else cloudId = await kvs.get(SITE_KEY).catch(() => null);
-  return { cloudId: cloudId || null, requestId: randomUUID() };
+  const accountId = contexts.map((c) => c?.accountId || c?.principal?.accountId).find((id) => typeof id === 'string' && id) || null;
+  return { cloudId: cloudId || null, accountId, requestId: randomUUID() };
 }
 
 /** This app's id, which is also the last part of its Atlassian MCP endpoint. */

@@ -4,6 +4,8 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** The first words of the comment a recorded decision leaves on the work item. */
 export const DECISION_PREFIX = 'Context Readiness decision';
+/** Comments this app writes. They are a record, never a reply to a person's question. */
+const OWN_COMMENT = /^Context Readiness (decision|alert)\b/;
 const SITE_ARI = /^ari:cloud:[a-z-]*::site\/([0-9a-f-]{8,})$/i;
 
 /** Flatten an Atlassian Document Format body, or pass a plain string through. */
@@ -79,10 +81,10 @@ export function mergeLinks(jiraLinks, graphLinks) {
   for (const l of jiraLinks) byKey.set(`${l.key}|${l.kind}`, { ...l });
   for (const g of graphLinks) {
     const same = byKey.get(`${g.key}|${g.kind}`);
-    const anyKind = [...byKey.values()].find((l) => l.key === g.key);
+    const anyKind = [...byKey.values()].filter((l) => l.key === g.key);
     if (same) Object.assign(same, { source: 'graph', assignee: same.assignee ?? g.assignee, ari: g.ari });
-    else if (anyKind && g.kind === 'linked') anyKind.source = 'graph';
-    else if (!anyKind || g.kind !== 'linked') byKey.set(`${g.key}|${g.kind}`, { ...g });
+    else if (anyKind.length > 0 && g.kind === 'linked') for (const l of anyKind) Object.assign(l, { source: 'graph', assignee: l.assignee ?? g.assignee, ari: g.ari });
+    else byKey.set(`${g.key}|${g.kind}`, { ...g });
   }
   return [...byKey.values()];
 }
@@ -134,9 +136,9 @@ export function parseRecord(value) {
  * Build the snapshot. `jira` is what Jira REST returned, `graph` what the Teamwork Graph returned,
  * either may be thin and the snapshot says so in `source`.
  */
-export function buildSnapshot({ issueKey, issue, jiraLinks, jiraComments, remoteLinks, graph, hidden, owner, record, graphUsed, requestId, now }) {
+export function buildSnapshot({ issueKey, issue, links: known, jiraComments, remoteLinks, graph, hidden, chain, owner, record, graphUsed, requestId, now }) {
   const fields = issue.fields || {};
-  const links = mergeLinks(jiraLinks || mapJiraLinks(fields), graph.links);
+  const links = known || mergeLinks(mapJiraLinks(fields), graph.links);
   for (const h of hidden) if (!links.some((l) => l.key === h.key && l.kind === 'blocked_by')) links.push(h);
 
   const commentsFromGraph = graph.comments.length > 0;
@@ -159,7 +161,7 @@ export function buildSnapshot({ issueKey, issue, jiraLinks, jiraComments, remote
     // Our own decision comments are a record, not a reply, so they must not answer an open question.
     comments: comments
       .map((c) => ({ id: String(c.id), author: c.author || '', body: adfToText(c.body).trim(), createdAt: c.createdAt || '' }))
-      .filter((c) => !c.body.startsWith(DECISION_PREFIX)),
+      .filter((c) => !OWN_COMMENT.test(c.body)),
     goals: graph.goals,
     teams: owner.teams,
     reviews: graph.pullRequests.map((pr) => mapPullRequest(pr, now)),
@@ -168,6 +170,9 @@ export function buildSnapshot({ issueKey, issue, jiraLinks, jiraComments, remote
     ownerOpenWork: owner.openWork,
     daysOverdue: !done && Number.isFinite(due) && now > due + DAY_MS ? Math.floor((now - due) / DAY_MS) : null,
     waivers: record.waivers,
+    ...(chain ? { chain } : {}),
+    // Anyone who can edit the work item can write this property, so only the expected types go through.
+    decision: record.decision ? { decision: record.decision.decision, baseline: Array.isArray(record.decision.baseline) ? record.decision.baseline.filter((id) => typeof id === 'string') : null } : null,
     source: {
       graphUsed,
       graphScopesMissing: [],
@@ -177,6 +182,7 @@ export function buildSnapshot({ issueKey, issue, jiraLinks, jiraComments, remote
       commentsFromGraph,
     },
     computedAt: new Date(now).toISOString(),
-    requestId,
+    // An event has no request behind it, and the core reads this field as text.
+    requestId: requestId || '',
   };
 }

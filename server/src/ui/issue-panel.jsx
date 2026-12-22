@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
   Text, Heading, Stack, Inline, Box, Button, Lozenge, Spinner, SectionMessage,
-  Link, ProgressBar, Strong, TextArea, xcss,
+  Link, List, ListItem, ProgressBar, Strong, TextArea, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { VerdictLozenge, Signals, GraphNote, SEVERITY, errorText, fieldValue } from './shared.jsx';
+import { Chain, Circles, VerdictLozenge, Signals, GraphNote, SEVERITY, errorText, fieldValue } from './shared.jsx';
 
 const card = xcss({ borderWidth: 'border.width', borderStyle: 'solid', borderColor: 'color.border', borderRadius: 'border.radius', padding: 'space.150' });
 const quiet = xcss({ backgroundColor: 'color.background.neutral', borderRadius: 'border.radius', padding: 'space.150' });
@@ -86,6 +86,39 @@ function WaivedGap({ gap, busy, act }) {
   );
 }
 
+/** The fewest moves worth making, in order, with the score after each one. */
+function Path({ brief }) {
+  if (brief.path.length === 0) return null;
+  return (
+    <Box xcss={quiet}>
+      <Stack space="space.100">
+        <Heading as="h4">Path to ready</Heading>
+        <List type="ordered">
+          {brief.path.map((m) => (
+            <ListItem key={m.gapIds[0]}>
+              <Inline space="space.075" alignBlock="center" shouldWrap>
+                <Text>{m.subject ? <>Finish <Link href={`/browse/${m.subject}`} openNewTab>{m.subject}</Link></> : m.action}</Text>
+                <Lozenge appearance={m.verdictAfter === 'ready' ? 'success' : 'default'}>{m.verdictAfter === 'ready' ? `${m.scoreAfter}, ready to ship` : `${m.scoreAfter}`}</Lozenge>
+              </Inline>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Box>
+  );
+}
+
+/** A ship decision that new facts have overtaken. It sits above everything else, because it changes what people believe. */
+function BrokenDecision({ check, decision }) {
+  if (!check || check.holds) return null;
+  return (
+    <SectionMessage appearance="error" title="The ship decision no longer holds">
+      <Text>{`${decision.by} decided to ship at ${decision.score} of 100. Since then, ${check.brokenBy.length === 1 ? 'this' : 'these'} opened.`}</Text>
+      <List type="unordered">{check.brokenBy.map((b) => <ListItem key={b.gapId}><Text>{b.detail}</Text></ListItem>)}</List>
+    </SectionMessage>
+  );
+}
+
 function Decision({ brief, busy, act }) {
   const [note, setNote] = useState('');
   const last = brief.decision;
@@ -95,11 +128,11 @@ function Decision({ brief, busy, act }) {
       <Stack space="space.100">
         <Heading as="h4">Ship decision</Heading>
         {last
-          ? <Text>{`${last.decision === 'ship' ? 'Ship' : 'Hold'} decided by ${last.by} on ${String(last.at).slice(0, 10)} at ${last.score} of 100.${moved ? ' The brief has changed since then.' : ''}`}</Text>
-          : <Text color="color.text.subtle">No decision recorded yet. Recording one posts the brief, the open gaps and the accepted risks as a comment, so the call can be audited later.</Text>}
+          ? <Text>{`${last.decision === 'ship' ? 'Ship' : 'Hold'} decided by ${last.by} on ${String(last.at).slice(0, 10)} at ${last.score} of 100.${brief.decisionCheck?.holds ? ' It still holds, and you will be told here if that changes.' : moved && !brief.decisionCheck ? ' The brief has changed since then.' : ''}`}</Text>
+          : <Text color="color.text.subtle">No decision recorded yet. Recording one posts the brief, the open gaps and the accepted risks as a comment, so the call can be audited later. A ship decision is then watched, and whoever made it is told if it stops holding.</Text>}
         <TextArea name="note" placeholder="Optional note for the record" value={note} onChange={(e) => setNote(fieldValue(e))} />
         <Inline space="space.050" shouldWrap>
-          <Button appearance={brief.verdict === 'ready' ? 'primary' : 'default'} isDisabled={busy} onClick={() => act('recordDecision', { decision: 'ship', note }, 'Ship decision recorded on the work item.')}>Record ship</Button>
+          <Button appearance={brief.verdict === 'ready' ? 'primary' : 'default'} isDisabled={busy} onClick={() => act('recordDecision', { decision: 'ship', note }, 'Ship decision recorded. It is being watched from now on.')}>Record ship</Button>
           <Button appearance={brief.verdict === 'ready' ? 'default' : 'primary'} isDisabled={busy} onClick={() => act('recordDecision', { decision: 'hold', note }, 'Hold decision recorded on the work item.')}>Record hold</Button>
         </Inline>
       </Stack>
@@ -160,6 +193,7 @@ const App = () => {
   const waived = brief.gaps.filter((g) => g.waiver);
   return (
     <Stack space="space.200">
+      <BrokenDecision check={brief.decisionCheck} decision={brief.decision} />
       <Score brief={brief} />
       {notice && (
         <SectionMessage appearance={notice.type === 'error' ? 'error' : 'success'}>
@@ -167,6 +201,9 @@ const App = () => {
         </SectionMessage>
       )}
       {brief.fromCache && <SectionMessage appearance="warning"><Text>Jira did not answer, so this is the last brief that was computed.</Text></SectionMessage>}
+      <Circles plan={brief.plan} />
+      <Path brief={brief} />
+      {brief.plan.steps.length > 2 && <Chain plan={brief.plan} />}
       {open.length > 0 && <Heading as="h4">{`${open.length} open gap${open.length === 1 ? '' : 's'}`}</Heading>}
       {open.map((gap) => <GapCard key={gap.id} gap={gap} evidence={brief.evidence} busy={busy} act={act} />)}
       {waived.length > 0 && <Heading as="h4">{`${waived.length} accepted risk${waived.length === 1 ? '' : 's'}`}</Heading>}

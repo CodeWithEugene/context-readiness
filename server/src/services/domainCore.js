@@ -40,8 +40,15 @@ export async function createTaskKey(input) {
   return readString(exports, packed);
 }
 
-export async function summariseRelease(briefs) {
+export async function summariseRelease(briefs, truncated = false) {
   const exports = await load();
-  const { ptr, len } = writeString(exports, JSON.stringify(briefs));
+  const { ptr, len } = writeString(exports, JSON.stringify({ briefs, truncated }));
   return JSON.parse(readString(exports, exports.summarise_release_wasm(ptr, len)));
+}
+
+/** A map of open blockers in, what to do first out. */
+export async function shipPlan(map) {
+  const exports = await load();
+  const { ptr, len } = writeString(exports, JSON.stringify(map));
+  return JSON.parse(readString(exports, exports.ship_plan_wasm(ptr, len)));
 }
