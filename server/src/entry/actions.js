@@ -45,6 +45,13 @@ async function briefFor(payload, context, tool) {
   return brief.error ? { error: { error: brief.error, issueKey } } : { brief, issueKey };
 }
 
+/** The record as an agent may see it, without the account id and the guard's own bookkeeping. */
+function publicDecision(decision) {
+  if (!decision) return decision;
+  const { byId, baseline, ...rest } = decision;
+  return rest;
+}
+
 export async function getShipReadiness(payload, context) {
   const { brief, error } = await briefFor(payload, context, 'getShipReadiness');
   if (error) return error;
@@ -65,7 +72,7 @@ export async function getShipReadiness(payload, context) {
     contextSignals: `${brief.signalsFound} of ${brief.signals.length}`,
     evidenceCount: brief.evidence.length,
     evidenceFromTeamworkGraph: brief.evidence.filter((e) => e.fromGraph).length,
-    lastDecision: brief.decision,
+    lastDecision: publicDecision(brief.decision),
     // Null when nothing was decided, the decision was to hold, or it predates this check.
     decisionHolds: brief.decisionCheck ? brief.decisionCheck.holds : null,
     decisionBrokenBy: (brief.decisionCheck?.brokenBy || []).map((b) => b.detail),
@@ -157,7 +164,7 @@ export async function recordShipDecisionAction(payload, context) {
   try {
     const result = await recordDecision({ issueKey, decision, note: input(payload, 'note'), ...(await site(payload, context)) });
     log('ACTION', { tool: 'recordShipDecision', error: result.error || null, recorded: result.recorded ?? null });
-    return result.error ? { error: result.error, issueKey } : result;
+    return result.error ? { error: result.error, issueKey } : { ...result, decision: publicDecision(result.decision) };
   } catch (e) {
     return { error: 'RECORD_FAILED', detail: String(e).slice(0, 200) };
   }
