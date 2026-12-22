@@ -38,6 +38,29 @@ The version 3 film is public at https://youtu.be/w2egH6rbx0s and on Devpost, wit
 
 Marketplace. Deleting the listing and listing again would cancel the review ticket and start the queue again, so the listing stays. Version 3.4.0, the current production build, was added to it on December 18 as a private version. It can only be made public once Atlassian approves the listing, ECOHELP-199119. The Marketplace bonus is not the one entered, so this does not affect judging.
 
+## Version 4 on December 22
+
+A third review asked what a judge would still doubt, and what the other release gates on the Marketplace already do.
+
+| Found | Fix |
+| --- | --- |
+| The hidden blocker carried a grey tag, because that hop came from Jira after the graph refused the filter | The walk asks the graph unfiltered. Every evidence item on PLAT-33515 now comes from the graph, 7 of 7 |
+| A score and a verdict is what other release gates do | The first move across the blocker chain, a path to ready with the score after each fix, and a ship decision that is watched after it is made |
+| A release that was only partly checked could be called ready | It never is now, and the limit is 40 open work items instead of 20 |
+| A cached brief could be shown to another person | The cache is per person |
+
+Verified by hand on the judge copy, version 2.13.0, on December 22.
+
+- Release page, PLAT and Checkout v2. Start here names PLAT-33517, outside the release, holding up 3 of 4. 2.5 seconds.
+- Watched decision. Ship recorded, PLAT-33516 reopened, one comment by the app mentioning the decider after about 3 seconds. A second blocker reopened, a second comment that names both.
+- Goal that is off track, linked through the Goals field. Shown as a gap with graph evidence.
+- Rovo agent, asked what to fix first and whether the decision still holds. Correct on both.
+- Atlassian MCP, seven tools listed, `getShipPlan` in 3.8 seconds, `getShipReadiness` in 3.0 seconds with `decisionHolds` false, and an unknown key returns `ISSUE_NOT_FOUND`.
+
+Not verified on live data, because the demo site has no connected code host. Pull requests and deployments. They are covered by unit tests with hand written data only.
+
+Both apps run this code. The Marketplace app is at 3.8.0 in production.
+
 ## Status legend
 
 done, in progress, todo.
@@ -48,7 +71,7 @@ done, in progress, todo.
 | --- | --- | --- |
 | Built on Forge and integrates an Atlassian product or capability | done | Forge app, Jira plus Teamwork Graph, `rovo:agent`, `rovo:agent` actions, `rovo:mcp` |
 | Demo video under 5 minutes, public on YouTube, shows the app working | done | Version 3 film, public at https://youtu.be/w2egH6rbx0s, 2 min 38 s, 4K, published December 18. The version 2 film, https://youtu.be/8RdTk81WyHY, is now unlisted. See `docs/demo.md` |
-| Installation link works for judges | done | Judge copy, production 2.0.0 of app `b589c992`, Sharing with anyone, Jira only. Installed from the link on the dev site on December 17 and the brief loaded. Link in the field below |
+| Installation link works for judges | done | Judge copy, app `b589c992`, production 2.13.0, Sharing with anyone, Jira only. Installed from the link on the dev site on December 17 and the brief loaded. Link in the field below |
 | App ID from the Developer Console | done | `b589c992-70f1-4b2c-889e-9d072a8dfa14`, the judge copy. The Marketplace app is `61c3dd5a-b12b-4190-acfe-33417410d752` |
 | Description explains features and how it meets the tech requirement | done | Project story and technology answer on Devpost |
 | Category selected with short explanation | done | Apps for Software Teams |

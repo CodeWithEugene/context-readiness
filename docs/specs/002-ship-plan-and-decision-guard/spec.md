@@ -94,6 +94,7 @@ Non goals.
 | `DecisionCheck` | `holds`, `brokenBy`, `headline` | Derived |
 | Decision record | Existing fields plus `byId`, `baseline` (gap ids) | Jira work item property `context-readiness` |
 | Watch entry | `watch:<work item id>:<decided key>` | Forge storage, 90 days |
+| Guard record | `guard:<decided key>` with the time, score, decider and baseline | Forge storage, 90 days |
 | Alert claim | `alert:<decided key>:<hash of decision time and gaps>` | Forge storage, 90 days |
 
 Watch entries hold work item ids and keys only.

@@ -2,7 +2,7 @@
 
 Context Readiness is a Forge app for Jira. It answers one question about a work item or a whole release, is it really ready to ship, from the goals, people, dependencies and conversations around the work in the Atlassian Teamwork Graph and Jira.
 
-The whole test takes about five minutes and needs no data of your own. One click creates a sample release.
+The whole test takes about six minutes and needs no data of your own. One click creates a sample release.
 
 ## Requirements
 
@@ -27,14 +27,20 @@ App id, `b589c992-70f1-4b2c-889e-9d072a8dfa14`.
 2. Under **Release readiness**, pick any project in the Project field. A software project works best.
 3. Under **New here? Try a sample release**, select **Create the sample release**.
 
-Five work items appear, and the release table above fills in, worst work item first. Expect a verdict of **Not ready**, because the rollout is blocked. Selecting the button again reuses the same five work items.
+Five work items appear, and the release above fills in. Expect a verdict of **Not ready**. What to look for.
+
+- **Start here** names Rotate payment gateway credentials. It holds up three of the five work items, and no page in Jira says so.
+- **Blocker chain** shows the order the work can be finished in.
+- The table lists every work item, worst first.
+
+Selecting the button again reuses the same five work items.
 
 ## 3. Read the brief on a work item, about two minutes
 
 1. Select the first work item in the success message, Checkout v2 rollout.
 2. In the details on the right of the work item, find **Context Readiness** under Apps. It already shows the verdict, for example Not ready 35. Select it to open the brief.
 
-What you should see.
+**Path to ready** at the top lists the fixes in order, with the score after each one. Below it, what you should see.
 
 | Gap | Why it is there |
 | --- | --- |
@@ -54,18 +60,24 @@ Now try the actions.
 5. Open the blocking work items and move them to Done, then refresh. The verdict climbs to Ready to ship.
 6. **Record ship** or **Record hold** posts the decision as a Jira comment, with the score, the open gaps and the accepted risks, so the call can be audited later.
 
+Now break the decision. This is the part no checklist does.
+
+1. With **Record ship** done and the blockers in Done, open Fix payment retry bug and move it back to To Do.
+2. Return to the rollout. The app has commented and mentioned you, because the ship decision no longer holds, and the brief says why. It took about three seconds on our site. Atlassian documents that events can take up to three minutes, so refresh if it is not there yet.
+3. Do it again. The same problem is reported once, not on every change.
+
 Under **Context**, seven signals show what the app looked for. Purple ones came from the Teamwork Graph. If your site has Atlassian Goals, link a goal to the work item and refresh. The goal appears as graph evidence, and a goal that is at risk or off track becomes a gap of its own.
 
 ## 4. Ask the Rovo agent, about one minute
 
 1. Select **Ask Rovo**, open the agent picker and choose **Context Readiness**.
-2. Ask, `Is KEY-1 ready to ship?` with the key of the sample rollout. The agent calls the Get ship readiness action and answers with the verdict, the score and the worst gap.
+2. Ask, `What should we fix first on KEY-1, and does the ship decision still hold?` with the key of the sample rollout. The agent answers with the work item that holds up the most, and whether the decision still stands.
 3. Ask, `Create a task for the hidden blocker`. The agent calls Create follow up task.
 4. Ask, `Record a hold decision`. The agent calls Record ship decision and the comment appears on the work item.
 
 ## 5. Call the Atlassian MCP tools, optional
 
-The app exposes six tools through the Atlassian MCP server with the `rovo:mcp` module, `getShipReadiness`, `getReleaseReadiness`, `listContextGaps`, `explainEvidence`, `createGapTask` and `recordShipDecision`.
+The app exposes seven tools through the Atlassian MCP server with the `rovo:mcp` module, `getShipReadiness`, `getReleaseReadiness`, `getShipPlan`, `listContextGaps`, `explainEvidence`, `createGapTask` and `recordShipDecision`.
 
 1. External exposure is off by default on every site. Open Atlassian Administration, **Apps**, **Sites**, your site, **Connected apps**, **Context Readiness**, and turn the tools on.
 2. Connect any MCP client to `https://mcp.atlassian.com/forge/b589c992-70f1-4b2c-889e-9d072a8dfa14`. In Claude Code that is one command.
@@ -91,5 +103,5 @@ A ready made `SKILL.md` for third party agents is in the repository at `docs/ski
 ## What the app does not do
 
 - It makes no Forge LLM calls and no external network calls. Every request goes to Atlassian APIs through Forge, and it runs on Atlassian.
-- It reads the Teamwork Graph and writes only to Jira, as the signed in user, so it never shows a person something they could not already see.
-- It stores a 15 minute cache of the last brief in Forge storage. Accepted risks and decisions are stored on the Jira work item itself.
+- It reads the Teamwork Graph and writes only to Jira, as the signed in user, so it never shows a person something they could not already see. The watch on a ship decision is the one thing that runs as the app. Its comment never names work in another project.
+- It stores a 15 minute cache of the last brief for each person in Forge storage, and the list of watched decisions for 90 days. Accepted risks and decisions are stored on the Jira work item itself.
